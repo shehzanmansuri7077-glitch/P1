@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Portraits &amp; visits · P1 v6.0.0</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{font-family:'Segoe UI',system-ui,sans-serif;color:#20243a;background:#f5f6fb;--accent:#5542c8;--pale:#f0edff;--ink:#20243a;--muted:#61677e;--rule:#e1e4ee;--green:#09644d;--mint:#e0f6ed}
+html{font-size:15px}
+body,p,h1,h2,h3{margin:0}
+body{line-height:1.45}
+[hidden]{display:none!important}
+svg{display:block}
+button,input,select{font:inherit;color:inherit}
+button,a,select,input{outline-offset:4px}
+button,a,select{cursor:pointer}
+button,select,input{background:#fff;border:1px solid #dadeea;border-radius:10px;font-size:14px;padding:10px 15px;font-weight:600}
+button:hover:not(:disabled),select:hover{background:#f7f7fc;border-color:#aba5ca}
+button:disabled{opacity:.48;cursor:default}
+button,.inline,.nav,.name,.tools,.tabs,.status,.heading,.actions,.hrow,.numbers,.controls,.caption,.savebar,footer,.source{display:flex;align-items:center;gap:10px}
+button{justify-content:center;white-space:nowrap}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}
+button.primary:hover:not(:disabled){background:#4633b7}
+.quiet{background:transparent;color:var(--muted);border:1px solid transparent;padding:8px 9px}
+.small{font-size:13px}
+.icon{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
+header{background:white;border-bottom:1px solid var(--rule)}
+.nav,main{max-width:1170px;width:92%;margin:auto}
+.nav,.hrow,.heading,.actions,.caption,.savebar{justify-content:space-between}
+.nav{min-height:70px;flex-wrap:wrap}
+.name{font-weight:750;letter-spacing:-.45px;font-size:18px}
+.brand{background:var(--accent);width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:white}
+.brand svg{width:25px;height:25px}
+.tabs{align-self:stretch;gap:28px}.tabs a,.tabs span{display:flex;align-items:center;text-decoration:none;color:var(--muted);border-bottom:3px solid transparent;padding:4px 3px 1px;font-size:14px;font-weight:600;height:100%}
+.tabs span{color:var(--accent);border-color:var(--accent)}
+.tabs a:hover{color:var(--accent)}
+.status,.tag,.pill{padding:6px 11px;border-radius:50px;font-size:12px;font-weight:650;background:var(--pale);color:var(--accent)}
+.status:before,.dot{content:'';border-radius:50%;width:7px;height:7px;background:currentColor}
+.good,.senior{background:var(--mint);color:var(--green)}
+.warn{background:#fff0d9;color:#88510e}
+.heading{margin:27px 0 20px;gap:16px}
+.eyebrow{font-size:11px;text-transform:uppercase;color:var(--accent);font-weight:750;letter-spacing:1.4px}
+h1{font-size:clamp(30px,3vw,39px);letter-spacing:-1.35px;line-height:1.22;margin:4px 0}
+h2{font-size:20px;letter-spacing:-.55px}
+h3{font-size:15px}
+p,.minor,footer{color:var(--muted)}
+.minor{font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(325px,1fr);gap:20px;align-items:start}
+.card{background:white;border:1px solid var(--rule);border-radius:19px;box-shadow:0 3px 6px #20243803,0 10px 25px #262a4b04;min-width:0}
+.viewer{padding:16px}
+.source{background:#f1f2f8;border-radius:12px;padding:4px;margin-bottom:13px;gap:4px}
+.source button{flex:1 1 auto;background:transparent;color:#60657b;border:1px solid transparent;padding:9px 6px}
+.source button[aria-pressed=true]{background:white;color:var(--accent);border-color:#e1e3ee;box-shadow:0 2px 4px #20243a0b}
+#stage{background:#171d2f;position:relative;border-radius:13px;overflow:hidden;display:grid;place-items:center;aspect-ratio:16/9;isolation:isolate}
+#stage canvas,#stage>svg{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}
+#empty{position:absolute;inset:0;background:linear-gradient(0deg,#13193287,transparent 66%);display:grid;place-content:center;text-align:center;justify-items:center;gap:9px;padding-top:14%}
+#summary{color:#fff;background:#161933ed;border-radius:12px;padding:12px 16px;font-size:clamp(14px,1.4vw,20px);font-weight:650}#empty button{padding:12px 19px;border:1px solid #ffffff40;background:#ffffff;color:#292052;box-shadow:0 5px 30px #0a0d2440}
+#empty button:hover:not(:disabled){background:#f4f1ff}
+#empty p{color:#fff;font-size:13px;font-weight:500;text-shadow:0 1px 6px #141634}
+#playback{position:absolute;top:12px;left:12px;background:#161a30e0;border:1px solid #ffffff23;color:white;font-size:12px;font-variant-numeric:tabular-nums;padding:5px 9px;border-radius:8px}
+.caption,.actions{flex-wrap:wrap}
+.caption{margin-top:12px;font-size:13px;color:var(--muted);gap:6px}
+#speed,#elapsed,.mono{font-variant-numeric:tabular-nums}
+#stamp{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#stamp input{font-weight:400;padding:7px 9px;max-width:100%}
+#actions{margin-top:13px}
+#progress{display:block;width:100%;height:5px;accent-color:var(--accent);margin-top:11px}
+#message{background:#f6f6fb;font-size:13px;border-radius:10px;padding:11px 13px;margin-top:13px;overflow-wrap:anywhere}
+#message.error{background:#fff0e7;color:#902c16}
+aside{padding:20px}
+.numbers{gap:0;margin:20px 0}
+.numbers>div{flex:1;border-left:1px solid var(--rule);padding-left:16px}
+.numbers>div:first-child{border:0;padding:0}
+.numbers strong{font-size:31px;line-height:1.22;display:block;font-weight:680;font-variant-numeric:tabular-nums;letter-spacing:-1px;margin-top:4px}
+.numbers span{color:var(--muted);font-size:13px}
+#seniors{color:var(--green)}
+.rule{background:#f2f0ff;color:#4c3b9d;padding:14px;border-radius:12px;font-size:13px;display:flex;align-items:flex-start;gap:10px}
+.rule b{display:block;font-size:14px;margin-bottom:3px}
+#now{margin-top:19px}
+#people{max-height:208px;overflow:auto;margin-top:8px}
+#people:empty:after{display:block;content:"Detected faces appear here.";font-size:14px;color:var(--muted);padding:15px 0 25px}
+.person{display:flex;gap:8px;align-items:center;font-size:13px;padding:11px 0;border-bottom:1px solid #eeeff6}
+.person b{min-width:37px}.person span:last-child{margin-left:auto}
+.pill{display:inline-block;padding:4px 9px;white-space:nowrap}
+.pill.senior{background:var(--mint);color:var(--green)}
+#hint{font-size:13px;margin-top:14px}
+#log{margin-top:20px;padding:20px 22px}
+.controls,.savebar{flex-wrap:wrap}
+.controls{justify-content:flex-end}
+#log p{font-size:13px;margin-top:4px}
+.table{overflow:auto;max-height:340px;margin:15px 0 4px}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr{border-bottom:1px solid #ebedf5}
+td,th{padding:10px 12px}
+th{font-size:12px;color:var(--muted);background:#f6f7fb;font-weight:600;position:sticky;top:0}
+.note{text-align:center;font-size:14px;color:#747991;padding:23px}
+#saved{color:var(--green);overflow-wrap:anywhere;font-size:13px;margin:10px 0}
+#saved.error{color:#923316}
+footer{font-size:13px;margin:17px 0 30px}
+dialog{border-radius:20px;border:1px solid var(--rule);padding:24px;max-width:min(92vw,530px);color:var(--ink)}
+dialog p{font-size:14px;margin-top:13px}dialog::backdrop{background:#16172a77}dialog b{color:var(--ink)}
+@media(max-width:960px){.grid{grid-template-columns:1fr}main,.nav{width:94%;max-width:760px}.nav{padding:12px 0;gap:8px}.tabs{order:3;width:100%;height:37px;justify-content:center}.caption{align-items:baseline}.heading{margin-top:20px}.numbers>div{padding-left:22px}.heading p{font-size:14px}}
+@media(max-width:580px){.heading{align-items:flex-start;flex-direction:column;gap:9px}.tools .quiet{font-size:0;gap:0}.name{font-size:16px}.tools{gap:1px}.status{font-size:11px;padding:6px 9px}.source button{font-size:13px}.tabs{gap:18px}.viewer{padding:10px}.actions{gap:6px}.actions button{padding:9px 10px}.controls{justify-content:flex-start;gap:8px}.controls select,.controls button{font-size:13px;padding:9px}#log,aside{padding:15px}#empty{padding-top:5%}#empty button{padding:9px 14px}#empty p{font-size:11px}.caption{font-size:12px}#playback{font-size:10px;left:6px;top:6px}}
+html{font-size:16px}
+body{background:#f4f5fa;color:#1d223c}
+header{box-shadow:0 1px 3px #28204805}
+.nav,main{max-width:1210px}
+.status,.tag,.pill,.minor,.eyebrow{font-size:13px}
+h1{font-size:clamp(30px,3vw,38px);letter-spacing:-1.5px}
+h2{font-size:21px}
+.heading{margin:22px 0 18px}
+.heading p{font-size:16px}
+.eyebrow{font-size:12px;letter-spacing:1.15px;margin-bottom:2px}
+.grid{grid-template-columns:minmax(0,1.75fr) minmax(370px,1fr);align-items:stretch}
+.viewer{align-self:start}
+.source button{padding:9px 6px;font-size:15px}
+aside{padding:22px 23px;display:flex;flex-direction:column}
+.explain,#hint,#message,#log p,.numbers span,.person,.caption,#testCase,#people:empty:after{font-size:14px}
+.explain{margin-top:8px}
+.summaryLine{height:1px;background:var(--rule);margin:16px 0 18px}
+#people{margin-top:14px;max-height:220px;min-height:95px}
+#people:empty:after{content:"Choose a camera or a video to view portrait results.";padding:18px;background:#f7f8fc;border-radius:12px}
+#now{margin:10px 0 0;color:var(--muted)}
+#now h3,#now .minor{font-size:14px;font-weight:450}
+#count{margin-left:4px;color:var(--ink);font-weight:680}
+.person{gap:12px;padding:12px 0;border:0}
+.person+.person{border-top:1px solid #e7e9f2}
+.track{padding:7px 8px;background:#efebff;color:#513cae;font-size:13px;border-radius:8px}
+.older .track{color:var(--green);background:var(--mint)}
+.reading{display:grid;gap:2px}
+.reading strong{font-size:17px;letter-spacing:-.4px}
+.reading span{font-size:14px;color:var(--muted);margin-left:0!important}
+.course{font-size:16px;font-weight:650}
+.numbers{margin:11px 0 8px}
+.numbers strong{font-size:34px}
+#hint{margin-top:5px}
+#testCase{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted)}
+#testCase label{font-weight:600}
+select{appearance:none;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 18px center/6px 6px no-repeat,linear-gradient(135deg,currentColor 50%,transparent 50%) right 12px center/6px 6px no-repeat,#fff;padding:8px 35px 8px 12px;color:#343957;max-width:100%}
+select:hover{background-color:#f8f7ff}
+#log{padding:19px 22px}
+#log th{font-size:13px}
+#message{padding:12px;background:#f3f1ff;color:#443b7f}
+#message.error,#notice{background:#fff0d9;color:#723a05}
+#notice{border-radius:11px;margin:0 0 15px;padding:12px 17px;font-size:14px}
+#stage{background:#272345}
+#stage #feed{width:1px;height:1px;position:absolute}
+@media(max-width:960px){.grid{grid-template-columns:1fr}.nav,main{max-width:760px}.tabs{order:3}.numbers{margin-bottom:8px}.heading{margin-top:18px}aside{padding:18px}}
+@media(max-width:580px){.source button{font-size:14px}.controls select{padding-right:32px}.tabs{gap:15px}.viewer{padding:11px}#log{padding:16px}.name{gap:6px}.brand{width:30px;height:30px}.nav{gap:6px}.tools{gap:0}.status{font-size:12px}.tools .quiet{padding-inline:6px}.source .icon{display:none}.heading p{font-size:15px}#testCase label{font-size:13px}#testCase select{max-width:100%}.minor{font-size:12px}.person{gap:8px}}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true"><defs>
+<symbol id="brand" viewBox="0 0 24 24"><path d="M3 8V4h4M17 4h4v4M3 16v4h4m10 0h4v-4"/><circle cx="12" cy="10" r="3"/><path d="M7 17c1-4 9-4 10 0"/></symbol>
+<symbol id="cam" viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="3"/><path d="m15 10 6-3v10l-6-3"/></symbol>
+<symbol id="film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m10 8 6 4-6 4z"/></symbol>
+<symbol id="saveIcon" viewBox="0 0 24 24"><path d="M4 15v5h16v-5m-8-12v12m-5-5 5 5 5-5"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.8c-.8.4-1 1-1 2M12 17h.01"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6zM8 12l3 3 5-6"/></symbol>
+<symbol id="sampleicon" viewBox="0 0 24 24"><path d="m12 3 2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z"/></symbol>
+</defs></svg>
+<header><div class="nav">
+<div class="name"><div class="brand"><svg class="icon"><use href="#brand"/></svg></div>P1 Studio <span class="minor">v6.0.0</span></div>
+<nav class="tabs"><span aria-current="page">Portraits &amp; visits</span><a id="portrait" href="./portrait.html">Single portrait</a></nav>
+<div class="tools"><span class="status" id="ready">Starting model</span><button class="quiet" id="openHelp" aria-label="Help"><svg class="icon"><use href="#help"/></svg>Help</button></div>
+</div></header>
+<main>
+<section class="heading"><div><h1>Portraits &amp; visits</h1><p>One camera or video runs both tasks. Use Single portrait for a photo.</p></div></section>
+<div id="notice" role="alert" hidden></div><div class="grid"><section class="card viewer">
+<div class="source"><button id="sample" aria-pressed="false"><svg class="icon"><use href="#brand"/></svg>Example</button><button id="camera" aria-pressed="true"><svg class="icon"><use href="#cam"/></svg>Camera</button><button id="clip" aria-pressed="false"><svg class="icon"><use href="#film"/></svg>Video file</button></div>
+<div id="stage">
+<svg viewBox="0 0 800 450" id="art" role="img" aria-label="Illustrated shop entrance">
+<defs>
+<linearGradient id="wall" x2=".9" y2="1"><stop stop-color="#454067"/><stop offset="1" stop-color="#232441"/></linearGradient>
+<linearGradient id="sky" x2=".1" y2="1"><stop stop-color="#a5b0dc"/><stop offset="1" stop-color="#f6d8bf"/></linearGradient>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#655b83"/><stop offset="1" stop-color="#353153"/></linearGradient>
+<linearGradient id="shirt" x2="1" y2=".8"><stop stop-color="#b4a2ff"/><stop offset="1" stop-color="#6753b7"/></linearGradient>
+<pattern id="shelf" width="120" height="85" patternUnits="userSpaceOnUse"><path d="M0 79h120v6H0" fill="#151830"/><path d="M7 29h22v49H7zm52-8h20v57H59z" fill="#8582ae"/><path d="M32 42h21v36H32zm52-5h26v41H84z" fill="#d39b83"/></pattern>
+</defs>
+<path fill="url(#wall)" d="M0 0h800v450H0z"/><path d="M0 320h800v130H0" fill="url(#floor)"/>
+<g opacity=".55"><path fill="#2e304c" d="M145 30h510v300H145z"/><path fill="url(#sky)" d="M162 45h476v273H162z"/>
+<path d="M160 242q70-87 158-48 59 34 128 2 104-71 196-15v140H160" fill="#8884a3"/>
+<circle cx="493" cy="128" r="46" fill="#fbe2cc"/><path d="M156 124h488m-246-83v280M268 41v280M530 41v280" stroke="#343455" stroke-width="9"/>
+<path d="M0 81h131v261H0m670-260h130v259H670" fill="url(#shelf)" opacity=".7"/>
+<path d="m162 322-103 128h680L633 322z" fill="#edd8da" opacity=".16"/><path d="M0 374h800M396 321v129m-127-129-51 129m312-129 51 129" stroke="#b1a9d1" stroke-width="2" opacity=".32"/></g>
+<g fill="#24253f"><path d="M70 0v59m655-59v59" stroke="#24253f" stroke-width="4"/><path d="M32 71q37-64 76 0zm655 0q37-64 76 0z"/></g>
+<g fill="#f1d4bd"><ellipse cx="70" cy="71" rx="38" ry="4"/><ellipse cx="725" cy="71" rx="38" ry="4"/></g>
+<g id="figures">
+<path d="M73 450q1-128 52-154l94-37h48l81 39q46 28 53 152" fill="url(#shirt)"/>
+<path d="m213 221-4 49 33 36 33-37-5-54" fill="#aa6b58"/>
+<path d="M180 151q-6 79 60 100 58-9 60-94 0-83-61-83t-59 77" fill="#c99177"/>
+<path d="M176 176q-23-75 24-99 60-41 99 6 27 21 3 88l-10-38-13-18q-27 27-88 26l-5 34" fill="#2b243f"/>
+<path d="M209 174h12m39 0h12m-45 40q12 8 27 0" stroke="#593933" fill="none" stroke-linecap="round" stroke-width="5"/>
+<path d="m156 288 50-24 35 43-34 38zm120-24 45 24-52 57-28-38" fill="#dacfff"/>
+<path d="M420 450q0-103 49-128l69-30h65l78 30q49 28 55 128" fill="#50a69e"/>
+<path d="M535 254v44q27 28 61 0l-2-49" fill="#cf8862"/>
+<path d="M500 190q4 95 67 93 57-3 61-88t-62-83q-66 0-66 78" fill="#efb891"/>
+<path d="M500 209q-31-48 2-87 15-28 42-14 36-36 70 2 43 26 15 95l-7-40q-69 8-97-17l-19 25" fill="#d8d8e9"/>
+<g fill="none" stroke="#403953" stroke-width="5"><circle cx="537" cy="203" r="21"/><circle cx="593" cy="203" r="21"/><path d="M558 201h14m-21 43q16 9 28 0"/></g>
+<path d="m480 319 49-22q31 39 76 0l50 22-60 131h-58" fill="#287f80"/>
+</g>
+<g id="exampleBoxes" style="display:none" font-family="Segoe UI, sans-serif" font-size="17" font-weight="bold">
+<g stroke-width="4" fill="none"><rect x="151" y="56" width="175" height="207" rx="9" stroke="#cdc0ff"/><rect x="476" y="92" width="177" height="208" rx="9" stroke="#70f5ce"/></g>
+<rect x="149" y="33" width="173" height="32" rx="6" fill="#483ca5"/><rect x="451" y="69" width="230" height="32" rx="6" fill="#086b58"/>
+<text id="sampleAge" x="162" y="55" fill="white">V001 · 24 yrs</text><text x="459" y="91" fill="white">V002 · 68.5 yrs · Over 60</text>
+</g>
+</svg>
+<video id="feed" muted playsinline hidden></video>
+<canvas id="display" hidden></canvas>
+<div id="empty"><div id="summary" hidden></div><button id="start" disabled>Start camera</button><p id="prompt">Use only with permission from everyone on camera.</p></div>
+<span id="playback" hidden></span>
+</div>
+<input type="file" id="file" accept="video/mp4,video/webm" hidden>
+<progress id="progress" value="0" max="1" hidden></progress>
+<div class="caption"><span id="elapsed">Waiting for input</span><span id="speed"></span></div>
+<div id="testCase" hidden><label for="case">Example</label><select id="case"><option value="24">24 years · short hair</option><option value="30">30 years · short hair</option><option value="31">31 years · original label</option><option value="60">60 years · exactly at cutoff</option><option value="60.01">60.01 years · above cutoff</option></select></div>
+<div id="stamp" hidden><label for="recorded" class="minor">Recording start · optional, local time</label><input type="datetime-local" step="1" id="recorded"></div>
+<div id="actions" class="actions" hidden><button id="pause">Pause</button><button id="stop">End session</button></div>
+<p id="message" role="status">Starting your saved model. Try the sample while you wait.</p>
+</section>
+<aside class="card"><div class="hrow"><div><div class="eyebrow">Task 1</div><h2>Portrait results</h2></div><span id="session" class="tag">Idle</span></div>
+<p class="explain">Ages 20–30 use visible hair. Other ages keep the original model label.</p>
+<div id="people" aria-live="off"></div>
+<div class="hrow" id="now"><h3>In frame <b id="count">0</b></h3><span class="minor" id="frame"></span></div>
+<div class="summaryLine"></div>
+<div class="eyebrow">Task 2</div><h2>Visitor counts</h2>
+<div class="numbers"><div><span>Confirmed visits</span><strong id="total">0</strong></div><div><span>Over 60</span><strong id="seniors">0</strong></div></div>
+<p id="hint">Two matching samples confirm a visit. The log keeps the original label and unrounded age.</p></aside></div>
+<section class="card" id="log">
+<div class="savebar"><div><h2>Visit log</h2><p id="logNote">Each row records the estimate at confirmation.</p></div>
+<div class="controls"><select id="filter" aria-label="Log filter"><option value="all">All visits</option><option value="senior">Seniors only</option></select><button id="save" class="primary" disabled><svg class="icon"><use href="#saveIcon"/></svg>Save CSV</button><button id="reset" class="quiet" disabled>Clear log</button></div></div>
+<p id="saved" role="status" hidden></p>
+<div class="table" tabindex="0" aria-label="Visit rows"><table><thead><tr><th>Visit</th><th>Age estimate</th><th>Model label</th><th>Senior</th><th>Visit time</th><th>Source</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<p id="folder">Save CSV writes a new file to C:\P1\P1_private_visits. Closing the page clears unsaved rows.</p>
+</section>
+<footer><svg class="icon"><use href="#shield"/></svg>Local processing only. Age and dataset labels are estimates. Use this for practice with consent. Never use it to decide access, discounts or eligibility.</footer>
+</main>
+<dialog id="info"><div class="hrow"><h2>Using P1 Studio</h2><button id="closeHelp">Close</button></div>
+<p><b>Start with a sample.</b> The illustration uses invented ages, hair and model labels. Change the example to test each cutoff. They exercise the visit log without using a model or camera. Sample exports carry a sample label.</p>
+<p><b>Camera or video.</b> Use a well-lit frontal view of up to eight people with permission. Choose MP4 or WebM for a file. The video is sampled four times per second of clip time when possible. The camera runs at the speed of this PC. The picture and its boxes update together.</p>
+<p><b>Reading the log.</b> After two consecutive matching detections, the row keeps the second sample's original estimates and time. Current estimates may change. Each visit uses a temporary number. Crossing paths, poor lighting, missed faces or a long pause can split or merge visits. A camera sampling gap over two seconds interrupts the log for review.</p>
+<p><b>Time.</b> Camera rows use your PC clock. Video uses elapsed time unless you enter the recording start in your local time zone before opening the clip. No file creation or upload date is assumed.</p>
+<p><b>Accuracy.</b> The original model can underestimate older ages. The course dataset has two labels, which do not establish a person's gender identity. The hair rule affects Task 1 only. Short hair selects Male, long hair selects Female, and an unclear view needs review. These are exercise rules.</p>
+<p><b>Privacy.</b> No photos or video are written by this app. Keep exported CSVs private and outside any shared or synced folder. Stop before switching tasks and save any rows you want to keep.</p>
+</dialog>
+<script>
+'use strict';
+const SESSION='__P1_SESSION__';
+const local=SESSION.length>28 && location.hostname==='127.0.0.1';
+// The only age decision. Preserve the checkpoint's original label separately.
+function route(age, label, hair) {
+  if(!Number.isFinite(age)||age<0||![0,1].includes(label))return {label:null,branch:'missing'};
+  if(age<20||age>30)return {label,branch:'base'};
+  return {label:hair==='Long'?1:hair==='Short'?0:null,branch:'hair'};
+}
+// Sample relative to a frontal face box. Follow colour connected to the top of
+// the head down each side. Insufficient framing or contrast yields no decision.
+function hairCheck(pixels,w,h,box) {
+  const [x,y,s]=box, unsure=why=>({hair:'Unclear',why});
+  if(s<50||x<.32*s||x+1.32*s>w||y<.28*s||y+1.34*s>h)
+    return unsure('Include the crown, both sides and shoulders.');
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  const at=(u,v)=>{
+    const i=4*(Math.min(h-1,Math.max(0,Math.round(y+v*s)))*w+Math.min(w-1,Math.max(0,Math.round(x+u*s))));
+    return [pixels[i],pixels[i+1],pixels[i+2]];
+  };
+  const mid=arr=>[0,1,2].map(k=>arr.map(a=>a[k]).sort((a,b)=>a-b)[Math.floor(arr.length/2)]);
+  const patch=(u,v)=>mid([at(u,v),at(u-.02,v),at(u+.02,v),at(u,v-.02),at(u,v+.02)]);
+  const skin=mid([patch(.22,.55),patch(.76,.55),patch(.5,.47)]);
+  const crown=mid([.29,.40,.5,.6,.71].flatMap(u=>[-.22,-.15,-.09].map(v=>patch(u,v))));
+  if(dist(crown,skin)<38)return unsure('Too little contrast at the crown.');
+  const tol=Math.min(66,Math.max(30,dist(crown,skin)*.50));
+  function trace(dir) {
+    const dot=(u,v)=>patch(dir===1?u:1-u,v);
+    let run=0,last=-1,base=0,bg=0,gap=0,late=0,prior=null;
+    for(let j=0;j<=38;j++) {
+      const v=-.2+.04*j;
+      if(dist(dot(-.32,v),crown)<tol)bg++;
+      let start=-1,span=0,center=0;
+      for(let k=0;k<=20;k++){
+        const u=-.28+k*.025;
+        const hit=k<20&&u<=(v<.22?.22:.10)&&dist(dot(u,v),crown)<tol;
+        if(hit&&start<0)start=k;
+        if(!hit&&start>=0){
+          let c=(start+k-1)/2;
+          if(k-start>span&&(prior===null||Math.abs(c-prior)<=7)){span=k-start;center=c}
+          start=-1;
+        }
+      }
+      if(span>=3){
+        if(j<13)base++;
+        if(j>=27)late++;
+        if(gap<=2||last<0){run++;last=j;prior=center;gap=0}
+      } else if(last>=0)gap++;
+    }
+    if(bg>=17||base<5)return 'unknown';
+    if(last>=35&&run>=31)return 'long';
+    if(last>=7&&last<=26&&late<4)return 'short';
+    return 'unknown';
+  }
+  const sides=[trace(1),trace(-1)];
+  if(sides.includes('long'))return {hair:'Long',why:'A continuous band reaches below the chin.'};
+  if(sides.every(x=>x==='short'))return {hair:'Short',why:'Both visible sides end above the chin.'};
+  return unsure('Try a plain background and even light.');
+}
+
+// Keep the actual model crop fixed. Only vary the hair sampling regions.
+// Any conflict or weak evidence leaves the hair outcome open for review.
+// Conservative second check for a visible gap between crown and shoulders.
+// Only a uniform, contrasting surround and two clear side gaps can qualify.
+function exposedSides(px,w,h,box){
+  const [x,y,s]=box;
+  const point=(u,v)=>{
+    const i=4*(Math.round(y+v*s)*w+Math.round(x+u*s));
+    return [px[i],px[i+1],px[i+2]];
+  };
+  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  const levels=[.24,.35,.45,.54,.63,.72,.81,.90];
+  const bg=levels.flatMap(v=>[point(-.265,v),point(1.265,v)]);
+  const med=[0,1,2].map(k=>bg.map(c=>c[k]).sort((a,b)=>a-b)[8]);
+  if(bg.filter(c=>distance(c,med)<34).length<14)return false;
+  const count=(p)=>p.filter(Boolean).length;
+  let top=false;
+  for(let v=-.23;v<=.17;v+=.04){
+    const cap=[.28,.38,.48,.58,.68].map(u=>point(u,v));
+    if(count(cap.map(c=>distance(c,med)>110))>=4 && count(cap.map(c=>distance(c,point(.5,.52))>58))>=4){top=true;break}
+  }
+  if(!top)return false;
+  // Require a visible interior on both sides to reject loose background-only framing.
+  for(const side of [0,1]){
+    const at=(u,v)=>point(side?1-u:u,v);
+    let gap=0,best=0,interior=0;
+    for(let i=0;i<12;i++){
+      const v=.5+i*.035;
+      if(distance(at(.26,v),med)>42)interior++;
+      const clear=[-.22,-.17,-.12,-.07,-.02,.03].map(u=>distance(at(u,v),med)<38);
+      gap=count(clear)>=5?gap+1:0;best=Math.max(best,gap);
+    }
+    if(best<7||interior<6)return false;
+  }
+  return true;
+}
+
+function inspectHair(pixels,w,h,box) {
+  const [x,y,s]=box;
+  const original=hairCheck(pixels,w,h,box);
+  if(s<50 || x<.32*s || x+1.32*s>w || y<.28*s || y+1.34*s>h)
+    return {hair:'Unclear',why:'Hair outside the sampling area. Use a wider photo or confirm the hair length below.'};
+  const tests=[original];
+  for(const f of [.92,1.08,1.16,.84]){
+    const side=Math.round(f*s);
+    const test=hairCheck(pixels,w,h,[Math.round(x+(s-side)/2),Math.round(y+(s-side)/2),side]);
+    tests.push(test);
+  }
+  const known=tests.filter(t=>t.hair!=='Unclear');
+  if(known.length>=2 && known.every(t=>t.hair===known[0].hair))return known[0];
+  if(!known.some(t=>t.hair==='Long')&&exposedSides(pixels,w,h,box))
+    return {hair:'Short',why:'Visible gaps on both sides against a contrasting background. Verify if hair is tied back.'};
+  return {hair:'Unclear',why:'The hair samples are inconclusive. Use the manual choice if you can see the ends.'};
+}
+
+
+const $=id=>document.getElementById(id);
+const text=(id,value)=>{$(id).textContent=String(value)};
+const show=(id,on)=>{$(id).hidden=!on};
+const message=(s,error=false)=>{text('message',s);$('message').className=error?'error':''};
+const srcNames={sample:'Sample',camera:'Camera',video:'Video'};
+const names=['Male','Female'];
+const visitId=n=>'V'+String(n).padStart(3,'0');
+function ageText(age){
+  const r=+age.toFixed(2);
+  if(r===60&&age!==60)return age>60?'>60':'<60';
+  if(r===20&&age<20)return '<20';
+  if(r===30&&age>30)return '>30';
+  return String(r)
+}
+function duration(ms){
+  const p=n=>String(n).padStart(2,'0');
+  return [p(Math.floor(ms/3600000)),p(Math.floor(ms/60000)%60),p(Math.floor(ms/1000)%60)].join(':')+'.'+String(ms%1000).padStart(3,'0')
+}
+function stamp(time){return new Date(time).toLocaleString(undefined,{hour12:false})+'.'+String(time%1000).padStart(3,'0')}
+// Temporary positions only. Assign each candidate and each track at most once.
+// Minimize a one-to-one motion cost over at most eight current detections.
+function match(tracks,people,t){
+  let table=new Map([[0,{cost:0,pairs:[]}]]);
+  for(const tr of tracks){
+    const next=new Map(table);
+    const [x,y,s]=tr.box, dt=Math.min(550,t-tr.last);
+    const px=x+s/2+tr.dx*dt,py=y+s/2+tr.dy*dt;
+    const edges=[];
+    people.forEach(({box:[u,v,w]},j)=>{
+      const distance=Math.hypot(u+w/2-px,v+w/2-py)/Math.max(w,s);
+      const change=Math.abs(Math.log(w/s));
+      if(change<.57&&distance<.76+dt*.00055)edges.push([j,distance+.36*change+.00007*(t-tr.last)]);
+    });
+    for(const [mask,state] of table){
+      for(const [j,delta] of edges){
+        const bit=1<<j;
+        if(mask&bit)continue;
+        const k=mask|bit,cost=state.cost+delta;
+        if(!next.has(k)||cost<next.get(k).cost)next.set(k,{cost,pairs:[...state.pairs,[j,tr]]})
+      }
+    }
+    table=next;
+  }
+  let best=table.get(0);
+  for(const v of table.values())if(v.pairs.length>best.pairs.length||
+      v.pairs.length===best.pairs.length&&v.cost<best.cost)best=v;
+  return new Map(best.pairs)
+}
+class VisitBook{
+  constructor(){this.tracks=[];this.rows=[];this.next=1;this.step=0;this.time=-1}
+  observe(people,t){
+    if(!Number.isSafeInteger(t)||t<=this.time||t>604800000||people.length>8)throw Error('time');
+    if(this.time>=0&&t-this.time>2000)throw Error('gap');
+    this.time=t;this.step++;
+    this.tracks=this.tracks.filter(tr=>t-tr.last<=2000);
+    const pairs=match(this.tracks,people,t);
+    const here=people.map((p,j)=>{
+      let tr=pairs.get(j);
+      if(!tr){
+        tr={id:this.next++,box:p.box,last:t,dx:0,dy:0,hits:1,logged:false};
+        this.tracks.push(tr)
+      }else{
+        const dt=Math.max(70,t-tr.last);
+        const vel=i=>((p.box[i]-tr.box[i])+(p.box[2]-tr.box[2])/2)/dt;
+        tr.dx=.5*tr.dx+.5*vel(0);tr.dy=.5*tr.dy+.5*vel(1);
+        tr.hits=tr.step===this.step-1?tr.hits+1:1;
+        tr.box=p.box;tr.last=t;
+      }
+      tr.step=this.step;
+      if(!tr.logged&&tr.hits>=2){
+        if(this.rows.length>=10000)throw Error('limit');
+        this.rows.push([tr.id,t,p.age,p.label]);
+        tr.logged=true
+      }
+      return {...p,id:tr.id,confirmed:tr.logged}
+    });
+    this.tracks.sort((a,b)=>b.last-a.last);
+    this.tracks.length=Math.min(this.tracks.length,32);
+    return here
+  }
+}
+function validate(people,w,h){
+  if(!Array.isArray(people)||people.length>8)throw Error('data');
+  for(const person of people){
+    if(!person||!Number.isFinite(person.age)||person.age<0||person.age>150||
+       ![0,1].includes(person.label)||!Array.isArray(person.box)||person.box.length!==3||
+       !person.box.every(Number.isInteger))throw Error('data');
+    const [x,y,s]=person.box;
+    if(x<0||y<0||s<36||x+s>w||y+s>h)throw Error('data')
+  }
+  return people
+}
+const player=$('feed'), screenCanvas=$('display'), buf=document.createElement('canvas');
+const ctx=buf.getContext('2d',{willReadFrequently:true}), view=screenCanvas.getContext('2d');
+const tab='V'+Array.from(crypto.getRandomValues(new Uint32Array(3))).join('-');
+let mode='camera',ready=false,availability='Starting your saved model. Try the sample while you wait.';
+let run=null,session=null,seq=0,saving=false;
+const active=r=>r===run&&!r.controller.signal.aborted;
+function buttonState(){
+  const running=!!run;
+  const demo=session?.source==='sample';
+  $('sample').setAttribute('aria-pressed',String(demo));
+  for(const key of ['camera','clip'])$(key).setAttribute('aria-pressed',String(!demo&&mode===(key==='clip'?'video':'camera')));
+  show('testCase',demo);
+  $('case').disabled=saving;
+  if(demo)session.saved=session.book.rows.length;
+  $('start').disabled=!ready||running||saving;
+  for(const id of ['camera','clip','sample','reset'])$(id).disabled=running||saving;
+  $('reset').disabled=running||saving||!session;
+  $('recorded').disabled=running||saving;
+  $('filter').disabled=saving;
+  $('save').disabled=saving||!filtered().length;
+  $('portrait').setAttribute('aria-disabled',String(running||saving));
+  show('actions',running);show('stamp',mode==='video'&&!running&&session?.source!=='sample');
+  show('pause',running&&mode==='video'&&run.loaded);
+  text('pause',running&&run.paused?'Resume':'Pause');
+}
+function filtered(){return (session?.book.rows||[]).filter(r=>$('filter').value!=='senior'||r[2]>60)}
+function unsaved(){return !!session&&session.book.rows.length>session.saved}
+function okayToClear(){return !unsaved()||confirm('Discard the unsaved visit rows? Saved CSV files will stay on this PC.')}
+function makeCell(tag,value,cls=''){
+  const cell=document.createElement(tag);cell.textContent=value;cell.className=cls;return cell
+}
+function renderRows(){
+  const all=session?.book.rows||[], selected=filtered();
+  text('total',all.length);text('seniors',all.filter(row=>row[2]>60).length);
+  const body=$('rows');body.replaceChildren();
+  if(!selected.length){
+    const tr=document.createElement('tr');
+    const note=makeCell('td',all.length?'No senior visits in this session.':'Confirmed visits will appear here.','note');
+    note.colSpan=6;tr.append(note);body.append(tr)
+  }else{
+    for(const [id,t,age,label] of selected.slice(-75).reverse()){
+      const tr=document.createElement('tr'),badge=document.createElement('td');
+      badge.append(makeCell('span',age>60?'Senior':'No',age>60?'pill senior':'pill'));
+      tr.append(makeCell('td',visitId(id)),makeCell('td',ageText(age)),makeCell('td',names[label]),badge,
+        makeCell('td',session.start===null?duration(t):stamp(session.start+t)),makeCell('td',srcNames[session.source]));
+      body.append(tr)
+    }
+  }
+  text('logNote',(session?.source==='sample'?'Simulated rows. ':'')+(session?.source==='video'&&session.start===null?'Times are clip offsets. ':'')+
+       (selected.length>75?'Latest 75 shown. ':'')+(all.length?selected.length+' rows selected for CSV.':'Original age and label at confirmation.'));
+  buttonState()
+}
+function showPeople(people){
+  text('count',people.length);
+  const out=$('people'),previous=out.scrollTop;
+  out.replaceChildren();
+  for(const p of people){
+    const result=route(p.age,p.label,p.hair);
+    const row=document.createElement('section');
+    row.className='person'+(p.age>60?' older':'');
+    const tile=makeCell('b',visitId(p.id),'track');
+    const summary=makeCell('div','','reading');
+    summary.append(makeCell('strong',ageText(p.age)+' years'),makeCell('span',
+      result.branch==='base'?'Original label':p.hair==='Unclear'?'Hair unclear':p.hair+' hair'));
+    const value=makeCell('span',names[result.label]??'Check hair','course');
+    row.append(tile,summary,value);out.append(row)
+  }
+  out.scrollTop=previous;
+}
+function clearView(){
+  screenCanvas.width=buf.width=1;screenCanvas.height=buf.height=1;
+  show('summary',false);show('display',false);show('playback',false);show('progress',false);
+  $('art').style.display='';$('exampleBoxes').style.display='none';$('figures').style.opacity='.62';
+  show('empty',true);text('frame','');text('elapsed','Waiting for input');text('speed','');showPeople([])
+}
+function idle(next){
+  if(run||saving||!okayToClear())return;
+  mode=next;session=null;
+  $('camera').setAttribute('aria-pressed',String(mode==='camera'));$('clip').setAttribute('aria-pressed',String(mode==='video'));
+  $('filter').value='all';show('saved',false);clearView();text('session','Idle');
+  text('start',mode==='camera'?'Start camera':'Choose video');
+  text('prompt',mode==='camera'?'Use only with permission from everyone on camera.':'Choose a local MP4 or WebM with permission.');
+  message(availability,!ready&&availability.includes('unavailable'));renderRows()
+}
+function newSession(source,start){
+  session={source,book:new VisitBook(),start,zone:-new Date(start??Date.now()).getTimezoneOffset(),saved:0};
+  $('filter').value='all';show('saved',false);clearView();renderRows();
+  show('empty',false);show('playback',true);
+}
+function sample(){
+  if(run||saving||!okayToClear())return;
+  newSession('sample',null);
+  const age=Number($('case').value);
+  const people=[{box:[150,56,176],age,label:1,hair:'Short'},{box:[476,92,178],age:68.5,label:1,hair:'Short'}];
+  text('sampleAge','V001 · '+age+' yrs');
+  session.book.observe(people,0);
+  showPeople(session.book.observe(people,250));renderRows();
+  $('figures').style.opacity='1';$('exampleBoxes').style.display='';
+  text('session','Sample');text('frame','Illustrated example');show('playback',false);
+  text('elapsed','Simulated · 00:00:00.250');text('speed','No model used');
+  message('These are invented values. '+(age<=30?'V001 changes to Male in Task 1. The visit log keeps the original Female label.':age===60?'An age of exactly 60 does not count as over 60.':age>60?'Both ages are above 60, so both visits count.':'Both results use the original model label.'))
+  session.saved=2
+}
+function paint(here,when,w,h){
+  screenCanvas.width=w;screenCanvas.height=h;
+  view.drawImage(buf,0,0);
+  const font=Math.max(14,Math.round(w*.020)),ht=font+11;
+  view.font='600 '+font+'px "Segoe UI",sans-serif';view.textBaseline='middle';
+  for(const p of here){
+    const [x,y,s]=p.box,senior=p.age>60;
+    const title=visitId(p.id)+' · '+ageText(p.age)+' yrs'+(senior?' · Over 60':'');
+    view.lineWidth=Math.max(2,w/265);view.strokeStyle=senior?'#54f7c0':'#c8bcff';
+    view.strokeRect(x,y,s,s);
+    const width=Math.min(w,Math.ceil(view.measureText(title).width)+14);
+    const xx=Math.min(x,w-width),yy=y>=ht?y-ht:Math.min(h-ht,y+s);
+    view.fillStyle=senior?'#066044':'#423391';view.fillRect(xx,yy,width,ht);
+    view.fillStyle='#fff';view.fillText(title,xx+7,yy+ht/2,width-14)
+  }
+  $('art').style.display='none';show('display',true);
+  text('frame',duration(when));text('playback',mode==='camera'?'Camera · sampled':'Clip · sampled');
+  showPeople(here)
+}
+function stopFeed(){
+  const r=run;if(!r)return;
+  run=null;r.controller.abort();clearTimeout(r.timer);
+  player.onended=player.onerror=player.onwaiting=player.onstalled=null;
+  if(r.stream)r.stream.getTracks().forEach(track=>{track.onended=null;track.stop()});
+  player.pause();player.srcObject=null;player.removeAttribute('src');player.load();
+  if(r.url)URL.revokeObjectURL(r.url)
+}
+function finish(r,note,bad=false){
+  if(!active(r))return;
+  stopFeed();clearView();
+  text('elapsed',r.frames+' frames checked');text('session',bad?'Interrupted':'Ended');
+  if(!bad&&r.frames>0){
+    const count=session.book.rows.length, senior=session.book.rows.filter(row=>row[2]>60).length;
+    text('summary',count+' confirmed visit'+(count===1?'':'s')+' · '+senior+' over 60');
+    show('summary',true);
+    if(!count)note+=' A visit needs two matching samples. Try a longer, clearer frontal view.';
+  }
+  message(note+(session.book.rows.length?' Save CSV before starting another session.':''),bad);renderRows();
+  show('stamp',mode==='video')
+}
+const errors={
+ gap:'Camera samples were over two seconds apart. Review this log before restarting.',
+ camera:'Camera unavailable. Grant access or close other camera apps.',
+ source:'Video unavailable. Try a decodable local MP4 or WebM.',
+ clock:'Enter a valid local recording time or leave it blank.',
+ time:'The source timing was invalid or exceeded seven days.',
+ limit:'The 10,000 visit limit was reached. Save this log and start a new session.',
+ slow:'Prediction timed out. Reopen the local app if the problem persists.',
+ data:'No usable prediction was returned. Check the model and camera.',
+ connection:'Local connection failed. Keep Start P1 Studio.cmd open.',
+ detector:'OpenCV face detection is unavailable in this environment.',
+ stalled:'No new frames arrived. Check the source and start again.',
+ model:'The predictor could not complete this frame. Close other P1 sessions and retry.'
+};
+function failed(r,e){if(active(r))finish(r,errors[e?.message]||errors.source,true)}
+function waitEvent(r,name){
+  return new Promise((resolve,reject)=>{
+    const signal=r.controller.signal;
+    function end(e){clearTimeout(timeout);player.removeEventListener(name,ok);signal.removeEventListener('abort',cancel);e?reject(e):resolve()}
+    const ok=()=>end(),cancel=()=>end(Error('cancelled')),timeout=setTimeout(()=>end(Error('stalled')),12000);
+    player.addEventListener(name,ok,{once:true});signal.addEventListener('abort',cancel,{once:true})
+  })
+}
+async function send(r,w,h){
+  const abort=new AbortController(),cancel=()=>abort.abort(),sig=r.controller.signal;
+  sig.addEventListener('abort',cancel,{once:true});
+  const timeout=setTimeout(cancel,24000);
+  const watch=setTimeout(()=>{if(active(r)){
+    showPeople([]);text('frame','');text('playback','Analyzing…');text('speed','Waiting for local model…');
+    screenCanvas.width=w;screenCanvas.height=h;view.drawImage(buf,0,0);$('art').style.display='none';show('display',true)
+  }},750);
+  let answer;
+  try{
+    const res=await fetch('/visits/frame',{method:'POST',headers:{'Content-Type':'application/octet-stream',
+      'X-P1':SESSION,'X-Size':w+'x'+h,'X-Seq':String(++seq),'X-Tab':tab},
+      signal:abort.signal,cache:'no-store',body:ctx.getImageData(0,0,w,h).data});
+    if(!res.ok)throw Error();
+    answer=await res.json();
+  }catch(e){throw Error(abort.signal.aborted?'slow':'connection')}
+  finally{clearTimeout(timeout);clearTimeout(watch);sig.removeEventListener('abort',cancel)}
+  if(answer?.state!=='visits')throw Error(answer?.error?.startsWith('V01')?'detector':'model');
+  validate(answer.people,w,h);return answer
+}
+function next(r,delay){
+  if(!active(r)||r.paused)return;
+  clearTimeout(r.timer);
+  r.timer=setTimeout(()=>step(r).catch(e=>failed(r,e)),delay)
+}
+async function step(r){
+  if(!active(r)||r.paused||r.busy)return;
+  r.busy=true;
+  try{
+    if(mode==='video'){
+      if(r.offset>=r.length){finish(r,'Video review complete.');return}
+      if(r.offset>0){
+        const pending=waitEvent(r,'seeked');
+        player.currentTime=r.offset/1000;
+        await pending
+      }
+    }
+    if(!active(r))return;
+    if(player.readyState<2||mode==='camera'&&player.currentTime<=r.lastVideo){
+      if(performance.now()-r.progressAt>6000)throw Error('stalled');
+      next(r,80);return
+    }
+    const t0=performance.now();
+    const when=mode==='camera'?Math.round(t0-r.anchor):r.offset;
+    const w0=player.videoWidth,h0=player.videoHeight;
+    if(!w0||!h0)throw Error('source');
+    const scale=Math.min(1,960/Math.max(w0,h0)),w=Math.round(scale*w0),h=Math.round(scale*h0);
+    if(Math.min(w,h)<96)throw Error('source');
+    r.lastVideo=player.currentTime;
+    buf.width=w;buf.height=h;ctx.drawImage(player,0,0,w,h);
+    const reply=await send(r,w,h);
+    if(!active(r))return;
+    r.progressAt=performance.now();
+    const n=session.book.rows.length;
+    const here=session.book.observe(reply.people,when);
+    let pixels;
+    for(const person of here){
+      if(person.age>=20&&person.age<=30){
+        pixels??=ctx.getImageData(0,0,w,h).data;
+        try{person.hair=inspectHair(pixels,w,h,person.box).hair}
+        catch{person.hair='Unclear'}
+      }
+    }
+    r.frames++;
+    paint(here,when,w,h);
+    if(n!==session.book.rows.length)renderRows();
+    const elapsed=Math.round(performance.now()-t0);
+    text('speed',elapsed+' ms · '+r.frames+' frames');
+    text('elapsed',mode==='camera'?duration(when):duration(when)+' / '+duration(r.length));
+    message(reply.limited?'Showing the eight largest faces. Others were skipped.':
+      !here.length?'No clear frontal face in this sample. Move closer or improve the lighting.':
+      here.some(p=>!p.confirmed)?'Waiting for a second detection to confirm a visit.':'Boxes and estimates refer to the same captured frame.');
+    if(mode==='video'){
+      r.offset+=250;$('progress').value=Math.min(r.offset/r.length,1);
+      if(r.offset>=r.length){finish(r,'Reached the end of the recording.');return}
+    }
+    next(r,Math.max(0,250-elapsed))
+  }finally{r.busy=false}
+}
+async function start(file){
+  if(run||!ready||saving)return;
+  let ref=null;
+  if(mode==='video'){
+    if(!file)return;
+    const field=$('recorded');
+    if(!field.validity.valid){message(errors.clock,true);return}
+    if(field.value){
+      ref=new Date(field.value).getTime();
+      if(!Number.isSafeInteger(ref)||ref<0||ref>=4102444800000){message(errors.clock,true);return}
+    }
+  }
+  if(!okayToClear())return;
+  newSession(mode,ref);
+  const r=run={controller:new AbortController(),paused:false,frames:0,lastVideo:-1,offset:0,loaded:false};
+  text('session','Opening');text('playback','Connecting');buttonState();
+  player.onerror=()=>finish(r,errors.source,true);
+  try{
+    if(mode==='camera'){
+      message('Allow this tab to use the camera. Audio stays off.');
+      let s;
+      try{s=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'},audio:false})}
+      catch{throw Error('camera')}
+      if(!active(r)){s.getTracks().forEach(t=>t.stop());return}
+      r.stream=s;
+      for(const t of s.getVideoTracks())t.onended=()=>finish(r,'The camera disconnected.',true);
+      player.srcObject=s;player.muted=true;await player.play()
+    }else{
+      message('Opening this recording on your PC…');
+      const head=new Uint8Array(await file.slice(0,16).arrayBuffer());
+      if(!active(r))return;
+      const format=head.length>11&&new DataView(head.buffer).getUint32(4)===0x66747970?'video/mp4':
+        head.length>11&&new DataView(head.buffer).getUint32(0)===0x1a45dfa3?'video/webm':null;
+      if(!format)throw Error('source');
+      r.url=URL.createObjectURL(file.slice(0,file.size,format));
+      const readyFrame=waitEvent(r,'loadeddata');
+      player.preload='auto';player.src=r.url;player.load();await readyFrame;
+      if(!active(r))return;
+      r.length=Math.round(player.duration*1000);
+      if(!Number.isFinite(r.length)||r.length<=0||r.length>604800000)throw Error('source');
+      show('progress',true);$('progress').value=0
+    }
+    if(!active(r))return;
+    r.loaded=true;r.anchor=r.progressAt=performance.now();
+    if(mode==='camera'){session.start=Date.now();session.zone=-new Date().getTimezoneOffset()}
+    text('session','Running');text('playback','First sample');message('Checking the first frame…');buttonState();next(r,0)
+  }catch(e){failed(r,e)}
+}
+async function save(){
+  if(saving||!session||!filtered().length)return;
+  const rows=filtered(),all=$('filter').value==='all',s=session;
+  saving=true;buttonState();show('saved',true);text('saved','Saving locally…');$('saved').className='';
+  try{
+    if(!local){
+      if(s.source!=='sample')throw Error();
+      const body=['visit_id,age_estimate_years,gender_model_label,senior_over_60,visit_time,elapsed,time_basis,source',...rows.map(([id,t,a,y])=>[visitId(id),a,names[y],a>60?'Yes':'No',duration(t),duration(t),'Simulated offset','sample'].join(','))].join('\r\n');
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(new Blob([body],{type:'text/csv;charset=utf-8'}));
+      link.download='P1_sample.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+      text('saved','Sample CSV download requested.');return;
+    }
+    const res=await fetch('/save-visits',{method:'POST',headers:{'X-P1':SESSION,'Content-Type':'application/json'},
+      body:JSON.stringify({source:s.source,zone:s.zone,start:s.start,rows})});
+    const body=await res.json();
+    if(!res.ok||body.count!==rows.length||!/^((sample)|(visits))_[0-9]{8}_[0-9]{6}_[a-f0-9]{6}\.csv$/.test(body.name))throw Error();
+    if(all||rows.length===s.book.rows.length)s.saved=rows.length;
+    text('saved','Saved '+rows.length+' rows in C:\\P1\\P1_private_visits\\'+body.name)
+  }catch{
+    text('saved','Could not confirm the save. Check P1_private_visits before trying again. Your log is still here.');$('saved').className='error'
+  }finally{saving=false;buttonState()}
+}
+async function check(){
+  try{
+    const res=await fetch('/state',{headers:{'X-P1':SESSION},cache:'no-store'});
+    if(!res.ok)throw Error();
+    const result=await res.json();
+    if(result.version!=='6.0.0')throw Error();
+    if(result.state==='loading'){setTimeout(check,800);return}
+    ready=result.state==='ready'&&result.auto===true;
+    text('ready',ready?'Epoch 5 ready':'Model unavailable');
+    $('ready').className=ready?'status good':'status warn';
+    availability=ready?'Use clear, front-facing views. Up to eight faces per frame. Save the visit log before leaving.':
+      result.state==='ready'?'OpenCV face detection is unavailable. Check the P1 Python environment. You can still try the sample.':
+      result.message||'Model unavailable. Check your P1 environment.'
+  }catch{
+    availability='Local server unavailable. Open Start P1 Studio.cmd and use the new tab.';
+    text('ready','Server offline');$('ready').className='status warn'
+  }
+  if(!session)message(availability,!ready);
+  if(!ready){$('ready').title=availability; text('notice',availability);show('notice',true)}
+  buttonState()
+}
+$('case').onchange=sample;
+$('sample').onclick=sample;
+$('start').onclick=()=>{if(mode==='camera')start();else{$('file').value='';$('file').click()}};
+$('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f)start(f)};
+$('camera').onclick=()=>idle('camera');$('clip').onclick=()=>idle('video');
+$('stop').onclick=()=>{if(run)finish(run,'Session ended.')};
+$('pause').onclick=()=>{
+  if(!run||mode!=='video'||!run.loaded)return;
+  run.paused=!run.paused;
+  if(run.paused)clearTimeout(run.timer);else if(!run.busy)next(run,0);
+  text('session',run.paused?'Paused':'Running');buttonState()
+};
+$('filter').onchange=renderRows;$('save').onclick=save;
+$('reset').onclick=()=>idle(mode);
+$('openHelp').onclick=()=>$('info').showModal();$('closeHelp').onclick=()=>$('info').close();
+$('portrait').onclick=e=>{if(run||saving){e.preventDefault();message('End your session and finish saving before switching tasks.')}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&mode==='camera')finish(run,'Camera released because this tab was hidden.')});
+window.addEventListener('beforeunload',e=>{if(saving||unsaved()){e.preventDefault();e.returnValue=''}});
+window.addEventListener('pagehide',()=>{stopFeed();clearView();session=null});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+idle('camera');sample();
+if(local)check();
+else{
+  text('ready','Example only');$('ready').className='status';
+  availability='For camera or video, open Start P1 Studio.cmd on your PC.';
+  text('folder','Sample CSVs contain simulated data and download to your browser.');
+  $('portrait').href='./portrait.html';
+}
+
+</script>
+</body>
+</html>
