@@ -1,9 +1,9 @@
 {
-  "version": "6.1.0",
+  "version": "6.2.0",
   "launcher": 1,
   "files": {
-    "studio.py": "3c02f94ec9494cf5b4efa7810d816c6b514fd0712b39ebba1c9a31ff7d434d96",
-    "index.html": "50280a92275e5ad010bd3a172bb8805c34d625d0d77b28966e123b17a6467949",
-    "portrait.html": "5a96b21322275bf1a869cc4f6277db7ea15fbb351676c5dd12f0fdcd0156b1ff"
+    "studio.py": "88f9f6307ad3b37f81cbdd9202914e2620d050ab200123357b567547e0b7f87e",
+    "index.html": "4383460982122db4728c948579092d7be9a737a8009e8c0e7b835f576803f235",
+    "portrait.html": "f2263d46b79af86360815bbfce7c46e5eb673bf800142ee179aaa65a8c73b4d9"
   }
 }

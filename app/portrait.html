@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Portrait lab · P1 v6.1.0</title><link rel="icon" href="data:,">
+<title>Portrait lab · P1 v6.2.0</title><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#1f2036;--sub:#66687d;--line:#e2e3eb;--accent:#5543ce;--pale:#f0eefe;--green:#12604d}
@@ -66,7 +66,7 @@ html{font-size:16px}.switch{font-weight:650}.legend,.hint,.caption,.minor,.line,
 <symbol id="frame" viewBox="0 0 24 24"><path d="M3 9V4h5M16 4h5v5M3 15v5h5M16 20h5v-5"/><circle cx="12" cy="10" r="3"/><path d="M7 17q5-5 10 0"/></symbol>
 <symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3M12 17h.1"/></symbol>
 </defs></svg>
-<header><div class="nav"><div class="brand"><svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 8V4Q2 2 4 2h4m8 0h4q2 0 2 2v4M2 16v4q0 2 2 2h4m8 0h4q2 0 2-2v-4"/><circle cx="12" cy="10" r="3"/><path d="M7 17q5-5 10 0"/></svg> P1 v6.1.0</div>
+<header><div class="nav"><div class="brand"><svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 8V4Q2 2 4 2h4m8 0h4q2 0 2 2v4M2 16v4q0 2 2 2h4m8 0h4q2 0 2-2v-4"/><circle cx="12" cy="10" r="3"/><path d="M7 17q5-5 10 0"/></svg> P1 v6.2.0</div>
 <div class="row"><a href="./index.html" id="back" class="switch">Camera &amp; visits</a><span class="pill" id="status">Starting model…</span><button class="quiet" id="help" aria-label="How to use the app"><svg class="ic"><use href="#helpIcon"/></svg> Help</button></div></div></header>
 <main>
 <div class="title"><div><h1>Portrait lab </h1><p id="intro">Keep the full head and shoulders visible in the frame.</p></div><div id="engine" class="minor">TASK 1</div></div>
@@ -92,7 +92,7 @@ html{font-size:16px}.switch{font-weight:650}.legend,.hint,.caption,.minor,.line,
 </div>
 <input id="file" type="file" hidden>
 
-<div id="liveActions" class="actions" hidden><div class="row"><button id="replace">Change photo</button><button id="freeze" hidden>Pause</button></div><button id="stop">Clear</button></div>
+<div id="liveActions" class="actions" hidden><div class="row"><button id="replace">Change photo</button><button id="freeze" hidden>Pause</button><button id="rescan" hidden>Recheck</button></div><button id="stop">Clear</button></div>
 <div id="framing" hidden><div class="guide"><label><input type="checkbox" id="manual"> Manual face box</label><input type="range" aria-label="Face box size" id="size" min="12" max="90" value="52" hidden><b id="zoomText" hidden>52%</b></div><button id="centerBox" hidden>Center face box</button><p id="guideText" class="hint" hidden>Drag the box over one face, forehead to chin. Adjust its size with the slider.</p></div>
 <p id="message" class="hint" role="status"></p>
 </section>
@@ -119,126 +119,16 @@ html{font-size:16px}.switch{font-weight:650}.legend,.hint,.caption,.minor,.line,
 <dialog id="about"><div class="row"><h2>How to use P1</h2><button id="close">Close</button></div>
 
 <p><b>For real estimates</b>, use your P1 launcher in <code>C:\P1</code>. Open <code>Start P1 Studio.cmd</code> there. Keep the terminal open. The app reads your own trusted epoch 5 checkpoint on this PC. The time beside each photo result includes reading the file and processing it after model startup. For a clear still photo, you can correct a hair result manually. In camera mode, use Freeze to review one frame.</p>
-<p><b>Photo, Camera and Video</b> work best with one person facing forward in even light, a plain background and the hair ends visible. Use the manual box if framing fails. Video and camera show sampled frames. Each result stays on the image it describes. The camera starts only on request. Stop releases it.</p>
+<p><b>Photo, Camera and Video</b> work best with one person facing forward in even light, a plain background and the hair ends visible. Use the manual box if framing fails. Video and camera use several frames to lock one estimate per visit. Use Recheck when changing people, especially with a manual face box. Brief turns can keep the same reading for up to five seconds. The camera starts only on request. Stop releases it.</p>
 <p><b>Rule</b> uses the full age estimate. From 20 through 30, visible long hair selects Female and short hair selects Male for the exercise. Unclear hair leaves this decision open. Other ages use the original model label.</p>
-<p><b>v6.1.0</b> runs one prediction at a time. Changing a crop or a photo keeps only the newest pending request. A slow prediction can restart once. The timer includes local processing and browser work.</p>
+<p><b>v6.2.0</b> runs one prediction at a time. Changing a crop or a photo keeps only the newest pending request. A slow prediction can restart once. The timer includes local processing and browser work.</p>
 <p><b>Model check</b> compares both unrounded outputs against your saved model on three synthetic patterns. These checks test numerical agreement only. If the CPU comparison fails, the app uses the original Keras model.</p>
 <p><b>Limits</b> include errors in age estimation and face framing. An experimental colour check follows the visible hair beside the face. It can mistake shadows, head coverings or clothing for hair and miss tied or low-contrast hair. Results need human review.</p>
 </dialog>
 <script>
 'use strict';
 const SESSION='__P1_SESSION__', connected=SESSION.length>28 && location.hostname==='127.0.0.1';
-// The only age decision. Preserve the checkpoint's original label separately.
-function route(age, label, hair) {
-  if(!Number.isFinite(age)||age<0||![0,1].includes(label))return {label:null,branch:'missing'};
-  if(age<20||age>30)return {label,branch:'base'};
-  return {label:hair==='Long'?1:hair==='Short'?0:null,branch:'hair'};
-}
-// Sample relative to a frontal face box. Follow colour connected to the top of
-// the head down each side. Insufficient framing or contrast yields no decision.
-function hairCheck(pixels,w,h,box) {
-  const [x,y,s]=box, unsure=why=>({hair:'Unclear',why});
-  if(s<50||x<.32*s||x+1.32*s>w||y<.28*s||y+1.34*s>h)
-    return unsure('Include the crown, both sides and shoulders.');
-  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-  const at=(u,v)=>{
-    const i=4*(Math.min(h-1,Math.max(0,Math.round(y+v*s)))*w+Math.min(w-1,Math.max(0,Math.round(x+u*s))));
-    return [pixels[i],pixels[i+1],pixels[i+2]];
-  };
-  const mid=arr=>[0,1,2].map(k=>arr.map(a=>a[k]).sort((a,b)=>a-b)[Math.floor(arr.length/2)]);
-  const patch=(u,v)=>mid([at(u,v),at(u-.02,v),at(u+.02,v),at(u,v-.02),at(u,v+.02)]);
-  const skin=mid([patch(.22,.55),patch(.76,.55),patch(.5,.47)]);
-  const crown=mid([.29,.40,.5,.6,.71].flatMap(u=>[-.22,-.15,-.09].map(v=>patch(u,v))));
-  if(dist(crown,skin)<38)return unsure('Too little contrast at the crown.');
-  const tol=Math.min(66,Math.max(30,dist(crown,skin)*.50));
-  function trace(dir) {
-    const dot=(u,v)=>patch(dir===1?u:1-u,v);
-    let run=0,last=-1,base=0,bg=0,gap=0,late=0,prior=null;
-    for(let j=0;j<=38;j++) {
-      const v=-.2+.04*j;
-      if(dist(dot(-.32,v),crown)<tol)bg++;
-      let start=-1,span=0,center=0;
-      for(let k=0;k<=20;k++){
-        const u=-.28+k*.025;
-        const hit=k<20&&u<=(v<.22?.22:.10)&&dist(dot(u,v),crown)<tol;
-        if(hit&&start<0)start=k;
-        if(!hit&&start>=0){
-          let c=(start+k-1)/2;
-          if(k-start>span&&(prior===null||Math.abs(c-prior)<=7)){span=k-start;center=c}
-          start=-1;
-        }
-      }
-      if(span>=3){
-        if(j<13)base++;
-        if(j>=27)late++;
-        if(gap<=2||last<0){run++;last=j;prior=center;gap=0}
-      } else if(last>=0)gap++;
-    }
-    if(bg>=17||base<5)return 'unknown';
-    if(last>=35&&run>=31)return 'long';
-    if(last>=7&&last<=26&&late<4)return 'short';
-    return 'unknown';
-  }
-  const sides=[trace(1),trace(-1)];
-  if(sides.includes('long'))return {hair:'Long',why:'A continuous band reaches below the chin.'};
-  if(sides.every(x=>x==='short'))return {hair:'Short',why:'Both visible sides end above the chin.'};
-  return unsure('Try a plain background and even light.');
-}
-
-// Keep the actual model crop fixed. Only vary the hair sampling regions.
-// Any conflict or weak evidence leaves the hair outcome open for review.
-// Conservative second check for a visible gap between crown and shoulders.
-// Only a uniform, contrasting surround and two clear side gaps can qualify.
-function exposedSides(px,w,h,box){
-  const [x,y,s]=box;
-  const point=(u,v)=>{
-    const i=4*(Math.round(y+v*s)*w+Math.round(x+u*s));
-    return [px[i],px[i+1],px[i+2]];
-  };
-  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-  const levels=[.24,.35,.45,.54,.63,.72,.81,.90];
-  const bg=levels.flatMap(v=>[point(-.265,v),point(1.265,v)]);
-  const med=[0,1,2].map(k=>bg.map(c=>c[k]).sort((a,b)=>a-b)[8]);
-  if(bg.filter(c=>distance(c,med)<34).length<14)return false;
-  const count=(p)=>p.filter(Boolean).length;
-  let top=false;
-  for(let v=-.23;v<=.17;v+=.04){
-    const cap=[.28,.38,.48,.58,.68].map(u=>point(u,v));
-    if(count(cap.map(c=>distance(c,med)>110))>=4 && count(cap.map(c=>distance(c,point(.5,.52))>58))>=4){top=true;break}
-  }
-  if(!top)return false;
-  // Require a visible interior on both sides to reject loose background-only framing.
-  for(const side of [0,1]){
-    const at=(u,v)=>point(side?1-u:u,v);
-    let gap=0,best=0,interior=0;
-    for(let i=0;i<12;i++){
-      const v=.5+i*.035;
-      if(distance(at(.26,v),med)>42)interior++;
-      const clear=[-.22,-.17,-.12,-.07,-.02,.03].map(u=>distance(at(u,v),med)<38);
-      gap=count(clear)>=5?gap+1:0;best=Math.max(best,gap);
-    }
-    if(best<7||interior<6)return false;
-  }
-  return true;
-}
-
-function inspectHair(pixels,w,h,box) {
-  const [x,y,s]=box;
-  const original=hairCheck(pixels,w,h,box);
-  if(s<50 || x<.32*s || x+1.32*s>w || y<.28*s || y+1.34*s>h)
-    return {hair:'Unclear',why:'Hair outside the sampling area. Use a wider photo or confirm the hair length below.'};
-  const tests=[original];
-  for(const f of [.92,1.08,1.16,.84]){
-    const side=Math.round(f*s);
-    const test=hairCheck(pixels,w,h,[Math.round(x+(s-side)/2),Math.round(y+(s-side)/2),side]);
-    tests.push(test);
-  }
-  const known=tests.filter(t=>t.hair!=='Unclear');
-  if(known.length>=2 && known.every(t=>t.hair===known[0].hair))return known[0];
-  if(!known.some(t=>t.hair==='Long')&&exposedSides(pixels,w,h,box))
-    return {hair:'Short',why:'Visible gaps on both sides against a contrasting background. Verify if hair is tied back.'};
-  return {hair:'Unclear',why:'The hair samples are inconclusive. Use the manual choice if you can see the ends.'};
-}
+// __P1_TRACKING__
 
 const $=id=>document.getElementById(id);
 const txt=(id,t)=>{$(id).textContent=t}, show=(id,on)=>{$(id).hidden=!on};
@@ -247,6 +137,28 @@ const names=['Male','Female'], ov=$('overlay'), screenView=$('screen'), vid=$('v
 const buffer=document.createElement('canvas'), pix=buffer.getContext('2d',{willReadFrequently:true});
 let mode='photo', state='idle', token=0, timer, pending, stream, mediaUrl, frozen=false;
 let source=null, ready=false, auto=false, startup='', manual=true, showBox=true, box=null;
+let subject=null,lastTime=-1,missed=false;
+function forgetSubject(){subject=null;lastTime=-1;missed=false;show('rescan',false)}
+function portraitReading(result,rgba,w,h,hair,stamp){
+  const p={...result,...frameCues(rgba,w,h,result.box),hair:hair.hair};
+  const t=Math.max(lastTime+1,stamp),step=(subject?.step??0)+(missed?2:1);
+  if(missed&&subject)subject.carried=carry(subject,{data:rgba,w,h},[]);
+  missed=false;
+  if(!subject||t-subject.last>HOLD_MS||motionCost(subject,p,t,step)>2.75){
+    subject=newTrack(p,t,step,1)
+  }else follow(subject,p,t,step);
+  subject.anchor=shoulderAnchor({data:rgba,w,h},result.box);
+  subject.carried=null;
+  lastTime=t;
+  collect(subject,p);
+  if(frozen)settle(subject,true);
+  const current=reading(subject);
+  // In the single-person viewer continue collecting hair evidence outside the gate too.
+  if(subject.fixed&&(current.age<20||current.age>30))observeHair(subject,p.hair);
+  const visible=subject.hair??(frozen?hair.hair:'Unclear');
+  return {...current,box:manual?result.box:current.box,
+    hair:{hair:visible,why:subject.hair?'Several frames agree on the visible length.':hair.why}}
+}
 let anchor=[.5,.5], boxScale=.52, dragging=false, lastResult=null;
 const onMode=(key)=>mode===key;
 const info={
@@ -314,7 +226,7 @@ function cancel(){
   ++token;clearTimeout(timer);if(pending)pending.abort();pending=null;return token
 }
 function release(){
-  cancel();clearTimeout(watch);stableFrame=null;dragging=false;
+  forgetSubject();cancel();clearTimeout(watch);stableFrame=null;dragging=false;
   show('recover',false);show('chooseBox',false);txt('timing','');
   vid.onerror=vid.onended=vid.onloadeddata=vid.onwaiting=vid.onplaying=null;
   if(stream){stream.getTracks().forEach(t=>{t.onended=null;t.stop()});stream=null}
@@ -389,6 +301,7 @@ function finished(){
   if(started)txt('timing',((clock()-started)/1000).toFixed(2)+' s');
 }
 function reportProblem(title,message,guide=false){
+  forgetSubject();txt('kind','Epoch 5');
   cancel();clearTimeout(watch);
   blank(message);txt('answer',title);txt('reason',message);
   show('recover',!!source);show('chooseBox',!!source&&guide);
@@ -411,7 +324,8 @@ function captureStill(){
   screenView.width=still.width;screenView.height=still.height;
   screenView.getContext('2d').drawImage(still,0,0);
 }
-function restart(delay=0,at=clock()){
+function restart(delay=0,at=clock(),reset=false){
+  if(reset)forgetSubject();
   const id=cancel();if(!source)return;
   blank('');busy(manual?'Analyzing face…':'Finding face…',at);
   if(manual&&buffer.width>1)paint(bounds(buffer.width,buffer.height),buffer.width,buffer.height);
@@ -466,6 +380,7 @@ async function tick(id){
     timer=setTimeout(()=>tick(id),180);return
   }
   const streaming=source===vid&&!frozen;
+  const frameTime=mode==='video'?(source===vid?Math.round(vid.currentTime*1000):lastTime+1):Math.round(clock());
   if(streaming)started=clock();
   let result,rgba,step='frame';
   try{
@@ -491,17 +406,37 @@ async function tick(id){
       if(!Number.isFinite(result.age)||result.age<0||![0,1].includes(result.label)
         ||!Array.isArray(result.box)||result.box.length!==3||!result.box.every(Number.isFinite))
         throw Error('invalid');
-      box=result.box;paint(box,w,h);
       let hair;
-      try{hair=inspectHair(rgba,w,h,box)}catch{hair={hair:'Unclear',why:'Hair estimate unavailable.'}}
-      lastResult={age:result.age,label:result.label,hair};
-      showPrediction();finished();show('recover',false);show('chooseBox',false);
-      txt('message',streaming?'Sampled view · Each result stays with its captured frame.':manual?'Manual crop · Adjust the guide if it misses the face.':'Automatic crop · Check the box around the face.');
+      try{hair=inspectHair(rgba,w,h,result.box)}catch{hair={hair:'Unclear',why:'Hair estimate unavailable.'}}
+      const p=mode==='photo'?{...result,hair}:portraitReading(result,rgba,w,h,hair,frameTime);
+      box=p.box;paint(box,w,h);
+      finished();show('recover',false);show('chooseBox',false);show('rescan',streaming);
+      if(streaming&&!p.locked){
+        lastResult=null;display(null,null,null);
+        txt('answer','Measuring…');txt('reason','Keep one face in view while the estimates settle.');
+        txt('message','Collecting clear frames…');txt('kind','Measuring');
+      }else{
+        lastResult={age:p.locked?p.age:result.age,label:p.locked?p.label:result.label,hair:p.hair};
+        showPrediction();
+        txt('kind',p.locked?'Locked':'Epoch 5');
+        txt('message',p.locked?(p.review?'Estimates varied or the view was brief. Check the age.':
+          'Estimate locked for this view.')+(streaming?' Use Recheck for a new person.':''):
+          manual?'Manual crop · Adjust the guide if it misses the face.':'Automatic crop · Check the box around the face.');
+      }
       if(Number.isFinite(result.model_ms)){
         txt('runtime','Queue '+result.queue_ms+' ms · Face crop '+result.prepare_ms+' ms · Model '+result.model_ms+' ms');
         $('timing').title='Time from selection to display, including the browser.';
       }
     }else if(['empty','multiple','guide'].includes(result.state)){
+      if(result.state!=='empty'||subject&&frameTime-subject.last>HOLD_MS)forgetSubject();
+      if(subject&&result.state==='empty'&&streaming){
+        missed=true;
+        subject.carried=carry(subject,{data:rgba,w,h},[]);
+        blank('Looking for the face again.');txt('kind','Searching');clearTimeout(watch);
+        txt('answer','Looking for face…');txt('reason','The previous reading is held for up to five seconds.');
+        timer=setTimeout(()=>tick(id),190);return
+      }
+      txt('kind','Epoch 5');
       const title={empty:'Face not found',multiple:'Several faces',guide:'Check framing'}[result.state];
       const hint=streaming?'Face the camera alone or turn on the manual face box.':'Use the face box below and place it on one face. The photo stays here.';
       if(!streaming){reportProblem(title,hint,true);return}
@@ -518,9 +453,9 @@ async function tick(id){
   }
   if(id===token&&streaming)timer=setTimeout(()=>tick(id),190)
 }
-$('again').onclick=()=>restart();
+$('again').onclick=$('rescan').onclick=()=>restart(0,clock(),true);
 $('useBox').onclick=()=>{
-  manual=true;showBox=true;setupManual();restart()
+  manual=true;showBox=true;setupManual();restart(0,clock(),true)
 };
 function checkImage(bytes){
   const a=new Uint8Array(bytes),d=new DataView(bytes);
@@ -684,9 +619,10 @@ $('freeze').onclick=async()=>{
     restart()
   }else{frozen=true;vid.pause();txt('freeze','Resume');restart()}
 };
-$('centerBox').onclick=()=>{anchor=[.5,.5];boxScale=.52;$('size').value=52;txt('zoomText','52%');restart()};
-$('manual').onchange=()=>{manual=$('manual').checked;showBox=true;setupManual();restart()};
+$('centerBox').onclick=()=>{anchor=[.5,.5];boxScale=.52;$('size').value=52;txt('zoomText','52%');restart(0,clock(),true)};
+$('manual').onchange=()=>{manual=$('manual').checked;showBox=true;setupManual();restart(0,clock(),true)};
 function stageGuide(){
+  forgetSubject();
   if(!source)return;
   cancel();clearTimeout(watch);blank('Release the face box to analyze.');
   txt('timing','');txt('answer','Framing…');txt('reason','Release to run one prediction.');show('recover',false);banner('');
@@ -728,7 +664,7 @@ async function statusCheck(){
     const data=await r.json();
     if(data.state==='loading'){if(data.message)txt('loadingNote',data.message);txt('status','Starting model…');setTimeout(statusCheck,850);return}
     if(data.state==='ready'){
-      if(data.version!=='6.1.0'){modelError('Open Start P1 Studio.cmd to use the current app.');return}
+      if(data.version!=='6.2.0'){modelError('Open Start P1 Studio.cmd to use the current app.');return}
       txt('engine',data.backend==='cpu'?(data.check?'CPU · 3 model checks passed':'CPU'):'Original Keras model');
       if(data.check)$('engine').title='Maximum differences on three synthetic checks · label score '+data.check[0].toExponential(2)+' · age '+data.check[1].toExponential(2)+' years';
       ready=true;auto=!!data.auto;txt('status',auto?'Epoch 5 ready':'Epoch 5 · Manual framing');$('status').className='pill ok';

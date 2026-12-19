@@ -1,10 +1,10 @@
-# P1 Studio 6.1.0
+# P1 Studio 6.2.0
 
 Run both exercises in one local browser window on Windows. The illustrated example uses fictional values. It needs no camera, model or training.
 
-## Already using 6.0.0?
+## Update from 6.0 or 6.1
 
-Close the old P1 command window and tab. Double-click **C:\P1\Update P1 Studio.cmd** while online. Type **Y** and press Enter to install 6.1.0. If the OpenCV check fails, type **Y** again to enable face detection. The new tab opens after that check. Use **Start P1 Studio.cmd** for later launches.
+Close the old P1 command window and tab. Double-click **C:\P1\Update P1 Studio.cmd** while online. Type **Y** and press Enter to install 6.2.0. If the OpenCV check fails, type **Y** again to enable face detection. The new tab opens after that check. Use **Start P1 Studio.cmd** for later launches.
 
 The older launcher checks only the virtual environment. If it prints an OpenCV warning, wait for P1 Studio's detector check below it. The app also checks its own OpenCV folder. No separate pip command is needed.
 
@@ -21,13 +21,21 @@ If automatic detection is unavailable, the app opens **Manual framing**. Choose 
 
 To try the illustrated example separately, save [index.html](./app/index.html) as a raw HTML file and open it in a browser. A standalone HTML file has no access to the local model.
 
-## What to check
+## Portraits and visits in 6.2
 
-- **Task 1** uses the unrounded estimate. From 20 through 30 inclusive the exercise maps short hair to Male and long hair to Female. An unclear view prompts a check. Outside that interval it keeps the original model label. These are course conventions. Hair and appearance cannot establish gender identity.
-- **Task 2** logs a visit after two consecutive matching detections. The row keeps the original age estimate and original model label from the second detection. A senior visit requires a value strictly greater than 60. Use **Save CSV** for the selected rows. Files go to `C:\P1\P1_private_visits`, with a separate sample prefix for simulated data. Save before closing or clearing.
-- **Sample check**. The 24-year example has a short-hair Task 1 result of Male and an original visit label of Female. The second example is 68.5. The log should show two visits with one over 60. Change the first age from 60 to 60.01 and the senior count should go from one to two.
+- **Single portrait** accepts a photo, camera or video. A still photo shows one estimate. For video or camera, give the face a moment to settle. Use **Recheck** for another subject, especially with a manual box. You can freeze a frame and review an uncertain hair result.
+- **Task 1** uses the unrounded age. Between 20 and 30 inclusive, the exercise maps short hair to Male and long hair to Female. Otherwise the original model label stays unchanged. The hair check compares colours around the crown, follows the sides at several scales and waits for at least three agreeing observations on video. Poor lighting, covered or tied hair, background colours, clothing and tight framing may produce a wrong or unclear result. These labels are exercise conventions and cannot establish gender identity.
+- **Task 2** uses a temporary visit number for each track. Two consecutive detections set its time. The app normally locks a reading after five usable samples, about one second at four samples per second. It considers up to eight frames, preferring clearer views. For short visits it can use fewer readings. It takes the middle age from an odd-sized selection and preserves the original model label from that same frame. Only an unrounded estimate strictly above 60 counts as senior. Hair has no effect on the log.
+- **Check age** flags limited evidence, large age swings or disagreement about an age boundary. A later sustained disagreement also flags a locked estimate for review. The model can substantially underestimate older ages. A steady number can still be wrong. Avoid using the estimates for eligibility or access decisions.
+- **Movement and turns** use smoothed boxes, motion and coarse clothing colours. When the detector misses a face the box disappears. A confirmed visit stays open for up to five seconds for a plausible return. The in-frame count may temporarily drop. A new session starts with fresh temporary IDs. Fast movement, crossings, long gaps, similar clothes or a different person entering the same position can split or merge visits. Eight faces can be sampled at once. A camera sampling gap over five seconds interrupts the log for review.
+- **After playback**, review the log. Use **Exclude** only for a verified extra row, or **Restore** to undo it. The table shows the latest 75 matching rows. **Save CSV** writes the included rows for the selected filter to `C:\P1\P1_private_visits`. Each export creates a separate file. Save before clearing or leaving. Camera visits use the PC clock. A video uses offsets unless you enter its local recording start before choosing it. Each clip gets its own start time and uses the initial time zone offset.
+- **Example** uses fictional readings. At 24 years with short hair the Task 1 output is Male and the visit log retains Female. Changing the first example from 60 to 60.01 should raise the senior count from one to two.
 
-Use consented footage only. The app runs on the loopback interface and does not save images or video. Keep the CSV private. Camera timestamps come from the PC clock. For recorded video the time is a clip offset unless a recording start is supplied. The app uses the initial UTC offset. The viewer samples up to eight faces at a time and follows positions, without identifying people. Occlusion, movement, lighting and track loss can cause missing or repeated visits. A camera sampling gap over two seconds interrupts the session for review. Age estimates can substantially underestimate older ages. Do not use the output for eligibility or access decisions.
+Use consented footage only. Processing uses the local loopback connection. Tracking cues stay in working memory during a session. The app does not save photos, videos or face templates. Keep exported CSVs private.
+
+## Check on your PC
+
+Try a short recording of three consenting people. Have one turn away for three seconds after the initial lock and return close to the same place. Check that three confirmed visits remain and the same ID returns. Compare the saved CSV with the on-screen log. Try a separate empty clip and verify zero visits. Check difficult clips manually before using any results.
 
 ## Update and verify
 

@@ -180,7 +180,7 @@ def prepare_detector():
     import sysconfig
     if not CHECKPOINT.is_file():
         return "checkpoint"
-    print("\nP1 Studio 6.1.0 is checking face detection, including the P1-only folder.", flush=True)
+    print("\nP1 Studio 6.2.0 is checking face detection, including the P1-only folder.", flush=True)
     reason = probe_locator()
     if reason == "ok":
         print("Face detection ready. No separate pip command is needed.", flush=True)
@@ -558,7 +558,7 @@ def clean_output():
         msvcrt.setmode(sys.stdin.fileno(),os.O_BINARY)
     return os.fdopen(channel,"wb")
 
-VERSION="6.1.0"
+VERSION="6.2.0"
 SCRIPT=Path(__file__).resolve()
 FRAME_LIMIT=6.0
 
@@ -765,8 +765,15 @@ class LocalServer(ThreadingHTTPServer):
         self.address = "127.0.0.1:%s" % self.server_port
         self.origin = "http://" + self.address
         self.key = secrets.token_urlsafe(32)
-        self.visits=(ROOT/"index.html").read_text(encoding="utf8").replace("__P1_SESSION__",self.key).encode("utf8")
-        self.page = markup.replace("__P1_SESSION__", self.key).encode("utf8")
+        index = (ROOT / "index.html").read_text(encoding="utf8")
+        # Keep both viewers on one set of tracking, hair and age rules.
+        start = index.index("// Begin shared tracking")
+        end = index.index("// End shared tracking", start)
+        if markup.count("// __P1_TRACKING__") != 1:
+            raise StudioError("M08 · The viewer files differ. Run the P1 updater.")
+        page = markup.replace("// __P1_TRACKING__", index[start:end])
+        self.visits = index.replace("__P1_SESSION__", self.key).encode("utf8")
+        self.page = page.replace("__P1_SESSION__", self.key).encode("utf8")
 
     def handle_error(self,*args):
         pass # Ignore closed tabs and cancelled requests without logging user info.
@@ -888,7 +895,7 @@ def main():
         app.engine.detector_reason = reason if reason != "ok" else "worker"
         app.engine.autoframe = reason == "ok"
     with LocalServer(app,markup) as server:
-        print("\nP1 v6.1.0   |   This PC only\n",server.origin,"\nKeep this window open. Press Ctrl+C here to quit.\n",flush=True)
+        print("\nP1 v6.2.0   |   This PC only\n",server.origin,"\nKeep this window open. Press Ctrl+C here to quit.\n",flush=True)
         if os.name=="nt":
             try: (ROOT.parent/".active").write_text(server.origin,encoding="ascii")
             except OSError: pass

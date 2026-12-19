@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Portraits &amp; visits · P1 v6.1.0</title>
+<title>Portraits &amp; visits · P1 v6.2.0</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
@@ -161,6 +161,16 @@ select:hover{background-color:#f8f7ff}
 #stage #empty:has(#summary:not([hidden])):before{display:none}
 #photo{color:var(--accent)}
 @media(max-width:650px){.source{display:grid;grid-template-columns:repeat(2,1fr)}#empty{padding:8px;gap:5px}#empty:before{display:none}#empty p{font-size:12px}#empty button{font-size:14px;padding:10px}}
+#holding{margin-top:9px;padding:9px 12px;border-radius:10px;background:#f3f1ff;color:#50418d;font-size:13px}
+#people .reading span{font-size:13px}
+#people .pending .reading strong{font-size:15px;color:#595471}
+#people .pending .course{font-size:13px;color:var(--accent)}
+#log .skip td:not(:last-child){color:#767b8c;text-decoration:line-through}
+#log .reviewBtn{display:inline-flex;padding:5px 9px;font-size:13px;margin-left:8px}
+#log .reviewFlag{color:#875111;font-size:13px}
+#log td{padding:8px 10px}
+#log .reviewBtn:disabled{opacity:.65}
+#recorded:invalid{outline:2px solid #bc6522}
 </style>
 </head>
 <body>
@@ -174,7 +184,7 @@ select:hover{background-color:#f8f7ff}
 <symbol id="sampleicon" viewBox="0 0 24 24"><path d="m12 3 2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z"/></symbol>
 </defs></svg>
 <header><div class="nav">
-<div class="name"><div class="brand"><svg class="icon"><use href="#brand"/></svg></div>P1 Studio <span class="minor">v6.1.0</span></div>
+<div class="name"><div class="brand"><svg class="icon"><use href="#brand"/></svg></div>P1 Studio <span class="minor">v6.2.0</span></div>
 <nav class="tabs"><span aria-current="page">Portraits &amp; visits</span><a id="portrait" href="./portrait.html">Single portrait</a></nav>
 <div class="tools"><span class="status" id="ready">Starting model</span><button class="quiet" id="openHelp" aria-label="Help"><svg class="icon"><use href="#help"/></svg>Help</button></div>
 </div></header>
@@ -228,7 +238,7 @@ select:hover{background-color:#f8f7ff}
 <progress id="progress" value="0" max="1" hidden></progress>
 <div class="caption"><span id="elapsed">Waiting for input</span><span id="speed"></span></div>
 <div id="testCase" hidden><label for="case">Example</label><select id="case"><option value="24">24 years · short hair</option><option value="30">30 years · short hair</option><option value="31">31 years · original label</option><option value="60">60 years · exactly at cutoff</option><option value="60.01">60.01 years · above cutoff</option></select></div>
-<div id="stamp" hidden><label for="recorded" class="minor">Recording start · optional, local time</label><input type="datetime-local" step="1" id="recorded"></div>
+<div id="stamp" hidden><label for="recorded" class="minor">Next clip start · optional, local time</label><input type="datetime-local" step="1" id="recorded" autocomplete="off"></div>
 <button id="another" type="button" style="margin-top:12px" hidden>Choose another video</button>
 <div id="actions" class="actions" hidden><button id="pause">Pause</button><button id="stop">End session</button></div>
 <p id="message" role="status">Starting your saved model. Try the sample while you wait.</p>
@@ -237,15 +247,15 @@ select:hover{background-color:#f8f7ff}
 <p class="explain">Ages 20–30 use visible hair. Other ages keep the original model label.</p>
 <div id="people" aria-live="off"></div>
 <div class="hrow" id="now"><h3>In frame <b id="count">0</b></h3><span class="minor" id="frame"></span></div>
-<div class="summaryLine"></div>
+<div id="holding" role="status" hidden></div><div class="summaryLine"></div>
 <div class="eyebrow">Task 2</div><h2>Visitor counts</h2>
 <div class="numbers"><div><span>Confirmed visits</span><strong id="total">0</strong></div><div><span>Over 60</span><strong id="seniors">0</strong></div></div>
-<p id="hint">Two matching samples confirm a visit. The log keeps the original label and unrounded age.</p></aside></div>
+<p id="hint">Estimates lock after several samples. The log keeps the original model label and age.</p></aside></div>
 <section class="card" id="log">
 <div class="savebar"><div><h2>Visit log</h2><p id="logNote">Each row records the estimate at confirmation.</p></div>
 <div class="controls"><select id="filter" aria-label="Log filter"><option value="all">All visits</option><option value="senior">Seniors only</option></select><button id="save" class="primary" disabled><svg class="icon"><use href="#saveIcon"/></svg>Save CSV</button><button id="reset" class="quiet" disabled>Clear log</button></div></div>
 <p id="saved" role="status" hidden></p>
-<div class="table" tabindex="0" aria-label="Visit rows"><table><thead><tr><th>Visit</th><th>Age estimate</th><th>Model label</th><th>Senior</th><th>Visit time</th><th>Source</th></tr></thead>
+<div class="table" tabindex="0" aria-label="Visit rows"><table><thead><tr><th>Visit</th><th>Age estimate</th><th>Model label</th><th>Senior</th><th>Visit time</th><th>Source</th><th>Review</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
 <p id="folder">Save CSV writes a new file to C:\P1\P1_private_visits. Closing the page clears unsaved rows.</p>
 </section>
@@ -254,7 +264,8 @@ select:hover{background-color:#f8f7ff}
 <dialog id="info"><div class="hrow"><h2>Using P1 Studio</h2><button id="closeHelp">Close</button></div>
 <p><b>Start with a sample.</b> The illustration uses invented ages, hair and model labels. Change the example to test each cutoff. They exercise the visit log without using a model or camera. Sample exports carry a sample label.</p>
 <p><b>Camera or video.</b> Use a well-lit frontal view of up to eight people with permission. Choose MP4 or WebM for a file. The video is sampled four times per second of clip time when possible. The camera runs at the speed of this PC. The picture and its boxes update together.</p>
-<p><b>Reading the log.</b> After two consecutive matching detections, the row keeps the second sample's original estimates and time. Current estimates may change. Each visit uses a temporary number. Crossing paths, poor lighting, missed faces or a long pause can split or merge visits. A camera sampling gap over two seconds interrupts the log for review.</p>
+<p><b>Reading the log.</b> Two consecutive detections set the visit time. We select an original reading near the middle of up to five clear age estimates and keep its label. Short visits can use fewer samples. Review flags identify limited or inconsistent readings, including estimates on both sides of 60. After a session, exclude confirmed duplicates before saving. You can restore a row before leaving.</p>
+<p><b>Temporary IDs.</b> The app compares position, motion and coarse clothing colours for up to five seconds after a face disappears. It draws a box only when a face is visible. Crossings and similar clothing can still confuse tracking. A camera sampling gap over five seconds interrupts the session.</p>
 <p><b>Time.</b> Camera rows use your PC clock. Video uses elapsed time unless you enter the recording start in your local time zone before opening the clip. No file creation or upload date is assumed.</p>
 <p><b>Accuracy.</b> The original model can underestimate older ages. The course dataset has two labels, which do not establish a person's gender identity. The hair rule affects Task 1 only. Short hair selects Male, long hair selects Female, and an unclear view needs review. These are exercise rules.</p>
 <p><b>Privacy.</b> No photos or video are written by this app. Keep exported CSVs private and outside any shared or synced folder. Stop before switching tasks and save any rows you want to keep.</p>
@@ -263,6 +274,7 @@ select:hover{background-color:#f8f7ff}
 'use strict';
 const SESSION='__P1_SESSION__';
 const local=SESSION.length>28 && location.hostname==='127.0.0.1';
+// Begin shared tracking
 // The only age decision. Preserve the checkpoint's original label separately.
 function route(age, label, hair) {
   if(!Number.isFinite(age)||age<0||![0,1].includes(label))return {label:null,branch:'missing'};
@@ -283,7 +295,17 @@ function hairCheck(pixels,w,h,box) {
   const mid=arr=>[0,1,2].map(k=>arr.map(a=>a[k]).sort((a,b)=>a-b)[Math.floor(arr.length/2)]);
   const patch=(u,v)=>mid([at(u,v),at(u-.02,v),at(u+.02,v),at(u,v-.02),at(u,v+.02)]);
   const skin=mid([patch(.22,.55),patch(.76,.55),patch(.5,.47)]);
-  const crown=mid([.29,.40,.5,.6,.71].flatMap(u=>[-.22,-.15,-.09].map(v=>patch(u,v))));
+  // Exclude background and forehead when the detector shifts the crown up or down.
+  const surround=mid([-.30,1.30].flatMap(u=>[-.2,0,.18,.38].map(v=>patch(u,v))));
+  const bands=[-.23,-.17,-.11,-.05,.01,.07].map(v=>{
+    const strip=[.26,.38,.5,.62,.74].map(u=>patch(u,v));
+    const tone=mid(strip);
+    return {tone,coverage:strip.filter(c=>dist(c,tone)<46).length,
+      separation:Math.min(dist(tone,skin),dist(tone,surround))}
+  });
+  const candidates=bands.filter(b=>b.coverage>=3&&b.separation>=36);
+  if(candidates.length<2)return unsure('The crown is hard to separate from its surroundings.');
+  const crown=mid(candidates.map(b=>b.tone));
   if(dist(crown,skin)<38)return unsure('Too little contrast at the crown.');
   const tol=Math.min(66,Math.max(30,dist(crown,skin)*.50));
   function trace(dir) {
@@ -311,7 +333,7 @@ function hairCheck(pixels,w,h,box) {
     }
     if(bg>=17||base<5)return 'unknown';
     if(last>=35&&run>=31)return 'long';
-    if(last>=7&&last<=26&&late<4)return 'short';
+    if(last>=7&&last<=26&&late<4&&gap>=4)return 'short';
     return 'unknown';
   }
   const sides=[trace(1),trace(-1)];
@@ -321,7 +343,7 @@ function hairCheck(pixels,w,h,box) {
 }
 
 // Keep the actual model crop fixed. Only vary the hair sampling regions.
-// Any conflict or weak evidence leaves the hair outcome open for review.
+// Weak or divided evidence leaves the hair outcome open for review.
 // Conservative second check for a visible gap between crown and shoulders.
 // Only a uniform, contrasting surround and two clear side gaps can qualify.
 function exposedSides(px,w,h,box){
@@ -360,7 +382,7 @@ function exposedSides(px,w,h,box){
 function inspectHair(pixels,w,h,box) {
   const [x,y,s]=box;
   const original=hairCheck(pixels,w,h,box);
-  if(s<50 || x<.32*s || x+1.32*s>w || y<.28*s || y+1.34*s>h)
+  if(s<50 || x<.32*s || x+1.32*s>w-1 || y<.28*s || y+1.34*s>h-1)
     return {hair:'Unclear',why:'Hair outside the sampling area. Use a wider photo or confirm the hair length below.'};
   const tests=[original];
   for(const f of [.92,1.08,1.16,.84]){
@@ -370,11 +392,252 @@ function inspectHair(pixels,w,h,box) {
   }
   const known=tests.filter(t=>t.hair!=='Unclear');
   if(known.length>=2 && known.every(t=>t.hair===known[0].hair))return known[0];
+  // An extreme crop can cut off the ends. Require the original and three other views.
+  if(original.hair!=='Unclear'&&known.filter(t=>t.hair===original.hair).length>=4)return original;
+  if(known.some(t=>t.hair==='Long')&&known.some(t=>t.hair==='Short'))
+    return {hair:'Unclear',why:'The visible hair changes with the crop. Check the ends.'};
   if(!known.some(t=>t.hair==='Long')&&exposedSides(pixels,w,h,box))
     return {hair:'Short',why:'Visible gaps on both sides against a contrasting background. Verify if hair is tied back.'};
   return {hair:'Unclear',why:'The hair samples are inconclusive. Use the manual choice if you can see the ends.'};
 }
 
+
+// Temporary visit tracking. No face templates, cross-session IDs or stored images.
+const HOLD_MS=5000, TARGET=5;
+function median(xs){
+  const a=xs.slice().sort((a,b)=>a-b);
+  return a[Math.floor(a.length/2)]
+}
+// Use coarse clothing colours below the face only as a local motion cue.
+function frameCues(px,w,h,[x,y,s]){
+  const at=(u,v)=>4*((y+Math.round(v*s))*w+x+Math.round(u*s));
+  const zones=[];
+  for(const cx of [.12,.5,.88]){
+    const group=[[],[],[]];
+    for(const u of [-.1,0,.1])for(const v of [1.38,1.49,1.6,1.72]){
+      if(y+Math.round(v*s)>=h)continue;
+      const k=at(cx+u,v);
+      for(let c=0;c<3;c++)group[c].push(px[k+c])
+    }
+    if(group[0].length>=6)zones.push(...group.map(median))
+  }
+  let light=0,contrast=0;
+  const lum=i=>(px[i]+px[i+1]*2+px[i+2])/4;
+  const delta=Math.max(1,Math.round(s/50));
+  for(let i=0;i<10;i++)for(let j=0;j<10;j++){
+    const k=at(.15+i*.07,.15+j*.07),l=lum(k);
+    light+=l;
+    contrast+=Math.abs(l-lum(k+4*delta))+Math.abs(l-lum(k+4*w*delta))
+  }
+  return {shirt:zones.length===9?zones:null,quality:light>1200&&light<24400?
+    Math.min(1,s/75)*Math.min(1,contrast/1600):0}
+}
+function colourGap(a,b){
+  if(!a||!b)return null;
+  const changes=[];
+  for(let i=0;i<9;i+=3)changes.push(Math.hypot(a[i]-b[i],a[i+1]-b[i+1],a[i+2]-b[i+2]));
+  return median(changes)
+}
+// Follow a small grid below the head while a frontal detection is missing.
+// It expires with the track. Motion hints cannot create a visit or a new reading.
+function shoulderGrid(frame,box){
+  const {data,w,h}=frame,[x,y,s]=box;
+  if(y+1.74*s>=h||x<0||x+s>=w)return null;
+  const grid=[];
+  for(let j=0;j<6;j++)for(let i=0;i<9;i++){
+    const k=4*(Math.round(y+s*(1.14+j*.11))*w+Math.round(x+s*(.06+i*.11)));
+    for(let c=0;c<3;c++)grid.push(data[k+c])
+  }
+  return grid
+}
+function shoulderAnchor(frame,box){
+  const grid=shoulderGrid(frame,box);
+  if(!grid)return null;
+  let texture=0;
+  for(let i=3;i<grid.length;i++)if(i%27>=3)texture+=Math.abs(grid[i]-grid[i-3]);
+  return texture>=820?{grid,box}:null
+}
+function carry(tr,frame,people){
+  if(!tr.anchor||tr.confirmedAt===null)return null;
+  const {grid,box:[x,y,s]}=tr.anchor,step=Math.max(2,Math.round(s*.08));
+  let best=Infinity,result=null;
+  for(let i=-6;i<=6;i++)for(let j=-3;j<=3;j++){
+    const box=[x+i*step,y+j*step,s];
+    if(box[1]<0)continue;
+    const patch=shoulderGrid(frame,box);
+    if(!patch)continue;
+    let error=0;
+    for(let k=0;k<grid.length;k++)error+=Math.min(70,Math.abs(grid[k]-patch[k]));
+    const score=error/grid.length+.68*Math.hypot(i,j);
+    if(score<best){result=box;best=score}
+  }
+  if(!result||best>17)return null;
+  if(people.some(p=>Math.hypot(p.box[0]-result[0],p.box[1]-result[1])<.78*s))return null;
+  tr.anchor.box=result;
+  return result
+}
+function motionCost(tr,p,t,step){
+  const [x,y,s]=tr.box,[u,v,w]=p.box,dt=t-tr.last;
+  const dx=u-x+(w-s)/2,dy=v-y+(w-s)/2,unit=Math.max(w,s);
+  const gap=tr.step<step-1||dt>800;
+  const change=Math.abs(Math.log(w/s)),colour=colourGap(tr.shirt,p.shirt);
+  const look=Math.min(dt,650);
+  const dist=Math.hypot(dx,dy)/unit;
+  const predict=Math.hypot(dx-tr.dx*look,dy-tr.dy*look)/unit;
+  const carried=tr.carried?Math.hypot(u-tr.carried[0]+(w-s)/2,v-tr.carried[1]+(w-s)/2)/unit:Infinity;
+  const d=gap ? Math.min(dist,predict+.12,carried) : .8*predict+.2*dist;
+  const similar=colour!==null&&colour<48;
+  if(change>(gap ? .54 : .65))return Infinity;
+  if(gap&&colour!==null&&colour>114&&carried>.42)return Infinity;
+  if(d>(gap?(similar?2.35:1.18):1.04+Math.min(dt,500)*.00088))return Infinity;
+  // Favour continuous tracks over dormant ones. Use clothing to break crossing ties.
+  return .82*d+.55*change+(colour===null ? .15 : Math.min(1.45,colour/100))+
+    (gap ? .34+dt*.00005:0)
+}
+// One-to-one association, with an explicit cost for starting a new track.
+function match(tracks,people,t,step){
+  let table=new Map([[0,{cost:0,pairs:[]}]]);
+  for(const tr of tracks){
+    const edges=people.map(p=>motionCost(tr,p,t,step));
+    const next=new Map(table);
+    for(const [mask,state] of table){
+      for(let j=0;j<edges.length;j++){
+        const bit=1<<j;
+        if((mask&bit)||!Number.isFinite(edges[j]))continue;
+        const k=mask|bit,cost=state.cost+edges[j]-2.75;
+        if(!next.has(k)||cost<next.get(k).cost)next.set(k,{cost,pairs:[...state.pairs,[j,tr]]})
+      }
+    }
+    table=next
+  }
+  let best=table.get(0);
+  for(const v of table.values())if(v.cost<best.cost)best=v;
+  return new Map(best.pairs)
+}
+function follow(tr,p,t,step){
+  const dt=Math.max(70,t-tr.last),fresh=step===tr.step+1&&dt<800;
+  const vel=i=>(p.box[i]-tr.box[i]+(p.box[2]-tr.box[2])/2)/dt;
+  const distance=Math.hypot(vel(0),vel(1))*dt/tr.box[2];
+  const gain=!fresh||distance>.32 ? 1 : distance>.09 ? .79 : .38;
+  tr.draw=p.box.map((z,i)=>tr.draw[i]+gain*(z-tr.draw[i]));
+  tr.dx=fresh ? .34*tr.dx+.66*vel(0):0;
+  tr.dy=fresh ? .34*tr.dy+.66*vel(1):0;
+  if(p.shirt){
+    tr.shirt=tr.shirt?p.shirt.map((z,i)=>.72*tr.shirt[i]+.28*z):p.shirt
+  }
+  tr.hits=step===tr.step+1?tr.hits+1:1;
+  tr.box=p.box;tr.last=t;tr.step=step;
+  if(tr.hits>=2&&tr.confirmedAt===null)tr.confirmedAt=t
+}
+function newTrack(p,t,step,id){
+  return {id,box:p.box,draw:p.box,dx:0,dy:0,last:t,first:t,step,hits:1,confirmedAt:null,
+    shirt:p.shirt||null,readings:[],fixed:null,hair:null,votes:[],logged:false}
+}
+// Select a real frame. Neither its original label nor its raw age is modified.
+function settle(tr,force=false){
+  if(tr.fixed||tr.confirmedAt===null)return;
+  const a=tr.readings;
+  if(!force&&a.filter(r=>r.q>=.32).length<TARGET&&a.length<8&&tr.last-tr.first<1750)return;
+  const good=a.slice().sort((x,y)=>y.q-x.q).slice(0,TARGET);
+  if(good.length%2===0)good.pop();
+  good.sort((x,y)=>x.age-y.age);
+  const mid=good[Math.floor(good.length/2)], raw=a.map(r=>r.age);
+  const review=good.filter(r=>r.q>=.32).length<3||
+    (raw.some(age=>age>60)&&raw.some(age=>age<=60))||
+    (raw.some(age=>age>=20&&age<=30)&&raw.some(age=>age<20||age>30))||
+    Math.max(...raw)-Math.min(...raw)>12;
+  tr.fixed={age:mid.age,label:mid.label,review};
+  tr.readings=[]
+}
+function observeHair(tr,hair){
+  if(tr.hair)return;
+  tr.votes.push(hair==='Short'||hair==='Long'?hair:null);
+  if(tr.votes.length>7)tr.votes.shift();
+  const n=tr.votes.filter(Boolean),long=n.filter(x=>x==='Long').length;
+  if(n.length>=3&&Math.max(long,n.length-long)>=n.length*.75)tr.hair=long>n.length/2?'Long':'Short'
+}
+function collect(tr,p,hair){
+  if(!tr.fixed){
+    if(tr.readings.length===8)tr.readings.shift();
+    tr.readings.push({age:p.age,label:p.label,q:p.quality??1});
+    settle(tr)
+  }else if(!tr.fixed.review&&(p.quality??1)>=.32){
+    // A later disagreement warrants review, never another visit or a moving age.
+    const nearRule=a=>a>=20&&a<=30;
+    const changesGate=(p.age>60)!==(tr.fixed.age>60)||nearRule(p.age)!==nearRule(tr.fixed.age);
+    tr.disagreement=changesGate?(tr.disagreement||0)+1:0;
+    if(tr.disagreement>=3)tr.fixed.review=true
+  }
+  if(!tr.hair&&(tr.fixed===null||tr.fixed.age>=20&&tr.fixed.age<=30)){
+    observeHair(tr,p.hair??hair?.(p.box))
+  }
+}
+function reading(tr){
+  const r=tr.fixed||tr.readings[0];
+  return {id:tr.id,box:tr.draw,age:r.age,label:r.label,hair:tr.hair||'Unclear',
+    locked:!!tr.fixed,review:!!r.review,confirmed:tr.confirmedAt!==null,
+    samples:Math.min(TARGET,tr.readings.length)}
+}
+class VisitBook{
+  constructor(){
+    this.tracks=[];this.rows=[];this.next=1;this.step=0;this.time=-1;
+    this.review=new Set();this.excluded=new Set()
+  }
+  record(tr,force=false){
+    settle(tr,force);
+    if(!tr.fixed)return;
+    if(tr.fixed.review)this.review.add(tr.id);
+    if(tr.logged)return;
+    if(this.rows.length>=10000)throw Error('limit');
+    const {age,label}=tr.fixed;
+    const item=[tr.id,tr.confirmedAt,age,label];
+    let i=this.rows.length;
+    while(i>0&&this.rows[i-1][1]>item[1])i--;
+    this.rows.splice(i,0,item);
+    tr.logged=true
+  }
+  observe(people,t,hair,frame){
+    if(!Number.isSafeInteger(t)||t<=this.time||t>604800000||people.length>8)throw Error('time');
+    if(this.time>=0&&t-this.time>HOLD_MS)throw Error('gap');
+    this.time=t;this.step++;
+    this.tracks=this.tracks.filter(tr=>{
+      if(t-tr.last>(tr.confirmedAt===null?750:HOLD_MS)){this.record(tr,true);return false}
+      return true
+    });
+    if(frame)for(const tr of this.tracks){
+      if(tr.step!==this.step-1)tr.carried=carry(tr,frame,[])
+    }
+    const pairs=match(this.tracks,people,t,this.step);
+    const current=people.map((p,j)=>{
+      let tr=pairs.get(j);
+      if(!tr){
+        tr=newTrack(p,t,this.step,this.next++);
+        this.tracks.push(tr)
+      }else follow(tr,p,t,this.step);
+      tr.anchor=frame?shoulderAnchor(frame,p.box):null;
+      tr.carried=null;
+      collect(tr,p,hair);
+      this.record(tr);
+      return reading(tr)
+    });
+    for(const tr of this.tracks)if(tr.step!==this.step){
+      if(frame&&tr.step===this.step-1)tr.carried=carry(tr,frame,people);
+      if(t-tr.last>=1000)this.record(tr,true)
+    }
+    this.tracks.sort((a,b)=>b.last-a.last);
+    for(const tr of this.tracks.splice(48))this.record(tr,true);
+    return current.sort((a,b)=>a.id-b.id)
+  }
+  held(){
+    return this.tracks.filter(tr=>tr.step!==this.step&&tr.confirmedAt!==null)
+      .map(tr=>tr.id).sort((a,b)=>a-b)
+  }
+  finalize(){
+    for(const tr of this.tracks)this.record(tr,true)
+  }
+  included(){return this.rows.filter(row=>!this.excluded.has(row[0]))}
+}
+// End shared tracking
 
 const $=id=>document.getElementById(id);
 const text=(id,value)=>{$(id).textContent=String(value)};
@@ -395,68 +658,6 @@ function duration(ms){
   return [p(Math.floor(ms/3600000)),p(Math.floor(ms/60000)%60),p(Math.floor(ms/1000)%60)].join(':')+'.'+String(ms%1000).padStart(3,'0')
 }
 function stamp(time){return new Date(time).toLocaleString(undefined,{hour12:false})+'.'+String(time%1000).padStart(3,'0')}
-// Temporary positions only. Assign each candidate and each track at most once.
-// Minimize a one-to-one motion cost over at most eight current detections.
-function match(tracks,people,t){
-  let table=new Map([[0,{cost:0,pairs:[]}]]);
-  for(const tr of tracks){
-    const next=new Map(table);
-    const [x,y,s]=tr.box, dt=Math.min(550,t-tr.last);
-    const px=x+s/2+tr.dx*dt,py=y+s/2+tr.dy*dt;
-    const edges=[];
-    people.forEach(({box:[u,v,w]},j)=>{
-      const distance=Math.hypot(u+w/2-px,v+w/2-py)/Math.max(w,s);
-      const change=Math.abs(Math.log(w/s));
-      if(change<.57&&distance<.76+dt*.00055)edges.push([j,distance+.36*change+.00007*(t-tr.last)]);
-    });
-    for(const [mask,state] of table){
-      for(const [j,delta] of edges){
-        const bit=1<<j;
-        if(mask&bit)continue;
-        const k=mask|bit,cost=state.cost+delta;
-        if(!next.has(k)||cost<next.get(k).cost)next.set(k,{cost,pairs:[...state.pairs,[j,tr]]})
-      }
-    }
-    table=next;
-  }
-  let best=table.get(0);
-  for(const v of table.values())if(v.pairs.length>best.pairs.length||
-      v.pairs.length===best.pairs.length&&v.cost<best.cost)best=v;
-  return new Map(best.pairs)
-}
-class VisitBook{
-  constructor(){this.tracks=[];this.rows=[];this.next=1;this.step=0;this.time=-1}
-  observe(people,t){
-    if(!Number.isSafeInteger(t)||t<=this.time||t>604800000||people.length>8)throw Error('time');
-    if(this.time>=0&&t-this.time>2000)throw Error('gap');
-    this.time=t;this.step++;
-    this.tracks=this.tracks.filter(tr=>t-tr.last<=2000);
-    const pairs=match(this.tracks,people,t);
-    const here=people.map((p,j)=>{
-      let tr=pairs.get(j);
-      if(!tr){
-        tr={id:this.next++,box:p.box,last:t,dx:0,dy:0,hits:1,logged:false};
-        this.tracks.push(tr)
-      }else{
-        const dt=Math.max(70,t-tr.last);
-        const vel=i=>((p.box[i]-tr.box[i])+(p.box[2]-tr.box[2])/2)/dt;
-        tr.dx=.5*tr.dx+.5*vel(0);tr.dy=.5*tr.dy+.5*vel(1);
-        tr.hits=tr.step===this.step-1?tr.hits+1:1;
-        tr.box=p.box;tr.last=t;
-      }
-      tr.step=this.step;
-      if(!tr.logged&&tr.hits>=2){
-        if(this.rows.length>=10000)throw Error('limit');
-        this.rows.push([tr.id,t,p.age,p.label]);
-        tr.logged=true
-      }
-      return {...p,id:tr.id,confirmed:tr.logged}
-    });
-    this.tracks.sort((a,b)=>b.last-a.last);
-    this.tracks.length=Math.min(this.tracks.length,32);
-    return here
-  }
-}
 function validate(people,w,h){
   if(!Array.isArray(people)||people.length>8)throw Error('data');
   for(const person of people){
@@ -494,37 +695,57 @@ function buttonState(){
   $('reset').disabled=running||saving||!session;
   $('recorded').disabled=running||saving;
   $('filter').disabled=saving;
+  for(const b of document.querySelectorAll('.reviewBtn'))b.disabled=saving;
   $('save').disabled=saving||!filtered().length;
   $('portrait').setAttribute('aria-disabled',String(running||saving));
   show('actions',running);show('stamp',!manualOnly&&mode==='video'&&!running&&session?.source!=='sample');
   show('pause',running&&mode==='video'&&run.loaded);
   text('pause',running&&run.paused?'Resume':'Pause');
 }
-function filtered(){return (session?.book.rows||[]).filter(r=>$('filter').value!=='senior'||r[2]>60)}
+function visibleRows(){return (session?.book.rows||[]).filter(r=>$('filter').value!=='senior'||r[2]>60)}
+function filtered(){return visibleRows().filter(r=>!session.book.excluded.has(r[0]))}
 function unsaved(){return !!session&&session.book.rows.length>session.saved}
 function okayToClear(){return !unsaved()||confirm('Discard the unsaved visit rows? Saved CSV files will stay on this PC.')}
 function makeCell(tag,value,cls=''){
   const cell=document.createElement(tag);cell.textContent=value;cell.className=cls;return cell
 }
 function renderRows(){
-  const all=session?.book.rows||[], selected=filtered();
+  const all=session?.book.included()||[], selected=filtered(), visible=visibleRows();
   text('total',all.length);text('seniors',all.filter(row=>row[2]>60).length);
   const body=$('rows');body.replaceChildren();
-  if(!selected.length){
+  if(!visible.length){
     const tr=document.createElement('tr');
     const note=makeCell('td',all.length?'No senior visits in this session.':'Confirmed visits will appear here.','note');
-    note.colSpan=6;tr.append(note);body.append(tr)
+    note.colSpan=7;tr.append(note);body.append(tr)
   }else{
-    for(const [id,t,age,label] of selected.slice(-75).reverse()){
+    for(const [id,t,age,label] of visible.slice(-75).reverse()){
       const tr=document.createElement('tr'),badge=document.createElement('td');
       badge.append(makeCell('span',age>60?'Senior':'No',age>60?'pill senior':'pill'));
       tr.append(makeCell('td',visitId(id)),makeCell('td',ageText(age)),makeCell('td',names[label]),badge,
         makeCell('td',session.start===null?duration(t):stamp(session.start+t)),makeCell('td',srcNames[session.source]));
-      body.append(tr)
+      const review=makeCell('td','');
+      const book=session.book,skip=book.excluded.has(id);
+      if(skip)tr.className='skip';
+      if(book.review.has(id))review.append(makeCell('span','Check age','reviewFlag'));
+      if(!run&&session.source!=='sample'){
+        const opt=makeCell('button',skip?'Restore':'Exclude','reviewBtn');
+        opt.setAttribute('aria-label',(skip?'Restore ':'Exclude ')+visitId(id));
+        opt.title=skip?'Return this visit to the count and CSV':'Remove this visit from totals and future exports';
+        opt.onclick=()=>{
+          if(run||saving||book!==session?.book)return;
+          if(skip)book.excluded.delete(id);else book.excluded.add(id);
+          session.saved=0;show('saved',false);
+          renderRows();
+          text('summary',$('total').textContent+' included visits · '+$('seniors').textContent+' over 60');
+          message('Log updated. Save a new CSV to keep these changes. Existing files stay unchanged.');
+        };
+        review.append(opt)
+      }else if(!review.childNodes.length)review.textContent='—';
+      tr.append(review);body.append(tr)
     }
   }
   text('logNote',(session?.source==='sample'?'Simulated rows. ':'')+(session?.source==='video'&&session.start===null?'Times are clip offsets. ':'')+
-       (selected.length>75?'Latest 75 shown. ':'')+(all.length?selected.length+(selected.length===1?' row':' rows')+' selected for CSV.':'Original age and label at confirmation.'));
+       (visible.length>75?'Latest 75 shown. ':'')+(session?.book.excluded.size?session.book.excluded.size+' excluded. ':'')+(visible.length?selected.length+(selected.length===1?' row':' rows')+' selected for CSV.':'Original age and label at confirmation.'));
   buttonState()
 }
 function showPeople(people){
@@ -534,18 +755,19 @@ function showPeople(people){
   for(const p of people){
     const result=route(p.age,p.label,p.hair);
     const row=document.createElement('section');
-    row.className='person'+(p.age>60?' older':'');
+    row.className='person'+(!p.locked?' pending':p.age>60?' older':'');
     const tile=makeCell('b',visitId(p.id),'track');
     const summary=makeCell('div','','reading');
-    summary.append(makeCell('strong',ageText(p.age)+' years'),makeCell('span',
-      result.branch==='base'?'Original label':p.hair==='Unclear'?'Hair unclear':p.hair+' hair'));
-    const value=makeCell('span',names[result.label]??'Check hair','course');
+    const detail=result.branch==='base'?'Original label':p.hair==='Unclear'?'Check hair':p.hair+' hair';
+    summary.append(makeCell('strong',p.locked?ageText(p.age)+' years':'Measuring…'),makeCell('span',
+      p.locked?(p.review?'Check age':'Locked')+' · '+detail:'Finding a clear view'));
+    const value=makeCell('span',p.locked?(names[result.label]??'Review'):p.samples>=TARGET?'Checking':p.samples+' / 5','course');
     row.append(tile,summary,value);out.append(row)
   }
   out.scrollTop=previous;
 }
 function clearView(){
-  show('another',false);
+  show('another',false);show('holding',false);
   screenCanvas.width=buf.width=1;screenCanvas.height=buf.height=1;
   show('summary',false);show('display',false);show('playback',false);show('progress',false);
   $('art').style.display='';$('exampleBoxes').style.display='none';$('figures').style.opacity='.62';
@@ -553,7 +775,7 @@ function clearView(){
 }
 function idle(next){
   if(run||saving||!okayToClear())return;
-  mode=next;session=null;
+  mode=next;session=null;$('recorded').value='';
   $('camera').setAttribute('aria-pressed',String(mode==='camera'));$('clip').setAttribute('aria-pressed',String(mode==='video'));
   $('filter').value='all';show('saved',false);clearView();text('session','Idle');
   text('start',manualOnly?'Open manual '+(mode==='camera'?'camera':'video'):mode==='camera'?'Start camera':'Choose video');
@@ -561,6 +783,7 @@ function idle(next){
   message(availability,!ready&&availability.includes('unavailable'));renderRows()
 }
 function newSession(source,start){
+  $('recorded').value='';
   session={source,book:new VisitBook(),start,zone:-new Date(start??Date.now()).getTimezoneOffset(),saved:0};
   $('filter').value='all';show('saved',false);clearView();renderRows();
   show('empty',false);show('playback',true);
@@ -571,8 +794,8 @@ function sample(){
   const age=Number($('case').value);
   const people=[{box:[150,56,176],age,label:1,hair:'Short'},{box:[476,92,178],age:68.5,label:1,hair:'Short'}];
   text('sampleAge','V001 · '+age+' yrs');
-  session.book.observe(people,0);
-  showPeople(session.book.observe(people,250));renderRows();
+  for(let i=0;i<TARGET;i++)showPeople(session.book.observe(people,i*250));
+  renderRows();
   $('figures').style.opacity='1';$('exampleBoxes').style.display='';
   text('session','Sample');text('frame','Illustrated example');show('playback',false);
   text('elapsed','Simulated · 00:00:00.250');text('speed','No model used');
@@ -585,10 +808,10 @@ function paint(here,when,w,h){
   const font=Math.max(14,Math.round(w*.020)),ht=font+11;
   view.font='600 '+font+'px "Segoe UI",sans-serif';view.textBaseline='middle';
   for(const p of here){
-    const [x,y,s]=p.box,senior=p.age>60;
-    const title=visitId(p.id)+' · '+ageText(p.age)+' yrs'+(senior?' · Over 60':'');
+    const [x,y,s]=p.box,senior=p.locked&&p.age>60;
+    const title=visitId(p.id)+(p.locked?' · '+ageText(p.age)+' yrs'+(senior?' · Senior':''):' · …');
     view.lineWidth=Math.max(2,w/265);view.strokeStyle=senior?'#54f7c0':'#c8bcff';
-    view.strokeRect(x,y,s,s);
+    view.setLineDash(p.locked?[]:[6,4]);view.strokeRect(x,y,s,s);
     const width=Math.min(w,Math.ceil(view.measureText(title).width)+14);
     const xx=Math.min(x,w-width),yy=y>=ht?y-ht:Math.min(h-ht,y+s);
     view.fillStyle=senior?'#066044':'#423391';view.fillRect(xx,yy,width,ht);
@@ -596,7 +819,10 @@ function paint(here,when,w,h){
   }
   $('art').style.display='none';show('display',true);
   text('frame',duration(when));text('playback',mode==='camera'?'Camera · sampled':'Clip · sampled');
-  showPeople(here)
+  showPeople(here);
+  const held=session.book.held();
+  show('holding',held.length>0);
+  if(held.length)text('holding','Looking for '+held.map(visitId).join(', ')+' · keeping the visit open for 5 s')
 }
 function stopFeed(){
   const r=run;if(!r)return;
@@ -610,6 +836,19 @@ function finish(r,note,bad=false,ended=false){
   if(!active(r))return;
   const retain=ended&&!bad&&mode==='video'&&r.frames>0;
   stopFeed();
+  show('holding',false);
+  try{
+    if(!bad){
+      session.book.finalize();
+      if(retain&&r.lastSample){
+        const {time,w,h}=r.lastSample;
+        const current=session.book.tracks.filter(tr=>tr.step===session.book.step&&tr.fixed).map(reading);
+        paint(current.sort((a,b)=>a.id-b.id),time,w,h);
+        show('holding',false)
+      }
+    }
+  }catch{note=errors.limit;bad=true}
+  session.book.tracks=[];
   if(retain){
     buf.width=buf.height=1;
     text('playback','Last sampled frame');show('progress',false);
@@ -622,12 +861,13 @@ function finish(r,note,bad=false,ended=false){
     show('summary',!retain);
     if(retain)note+=' '+$('summary').textContent+'.';
     if(!count)note+=' A visit needs two matching samples. Try a longer, clearer frontal view.';
+    if(session.book.review.size)note+=' Check flagged ages in the log.';
   }
   message(note+(session.book.rows.length?' Save CSV before starting another session.':''),bad);renderRows();
   show('stamp',mode==='video')
 }
 const errors={
- gap:'Camera samples were over two seconds apart. Review this log before restarting.',
+ gap:'Camera samples were over five seconds apart. Review this log before restarting.',
  camera:'Camera unavailable. Grant access or close other camera apps.',
  source:'Video unavailable. Try a decodable local MP4 or WebM.',
  clock:'Enter a valid local recording time or leave it blank.',
@@ -649,7 +889,7 @@ function waitEvent(r,name){
     player.addEventListener(name,ok,{once:true});signal.addEventListener('abort',cancel,{once:true})
   })
 }
-async function send(r,w,h){
+async function send(r,w,h,rgba){
   const abort=new AbortController(),cancel=()=>abort.abort(),sig=r.controller.signal;
   sig.addEventListener('abort',cancel,{once:true});
   const timeout=setTimeout(cancel,24000);
@@ -661,7 +901,7 @@ async function send(r,w,h){
   try{
     const res=await fetch('/visits/frame',{method:'POST',headers:{'Content-Type':'application/octet-stream',
       'X-P1':SESSION,'X-Size':w+'x'+h,'X-Seq':String(++seq),'X-Tab':tab},
-      signal:abort.signal,cache:'no-store',body:ctx.getImageData(0,0,w,h).data});
+      signal:abort.signal,cache:'no-store',body:rgba});
     if(!res.ok)throw Error();
     answer=await res.json();
   }catch(e){throw Error(abort.signal.aborted?'slow':'connection')}
@@ -699,28 +939,26 @@ async function step(r){
     if(Math.min(w,h)<96)throw Error('source');
     r.lastVideo=player.currentTime;
     buf.width=w;buf.height=h;ctx.drawImage(player,0,0,w,h);
-    const reply=await send(r,w,h);
+    const rgba=ctx.getImageData(0,0,w,h).data;
+    const reply=await send(r,w,h,rgba);
     if(!active(r))return;
     r.progressAt=performance.now();
-    const n=session.book.rows.length;
-    const here=session.book.observe(reply.people,when);
-    let pixels;
-    for(const person of here){
-      if(person.age>=20&&person.age<=30){
-        pixels??=ctx.getImageData(0,0,w,h).data;
-        try{person.hair=inspectHair(pixels,w,h,person.box).hair}
-        catch{person.hair='Unclear'}
-      }
-    }
+    const n=session.book.rows.length,flags=session.book.review.size;
+    for(const p of reply.people)Object.assign(p,frameCues(rgba,w,h,p.box));
+    const here=session.book.observe(reply.people,when,box=>{
+      try{return inspectHair(rgba,w,h,box).hair}catch{return 'Unclear'}
+    },{data:rgba,w,h});
+    r.lastSample={time:when,w,h};
     r.frames++;
     paint(here,when,w,h);
-    if(n!==session.book.rows.length)renderRows();
+    if(n!==session.book.rows.length||flags!==session.book.review.size)renderRows();
     const elapsed=Math.round(performance.now()-t0);
     text('speed',elapsed+' ms · '+r.frames+' frames');
     text('elapsed',mode==='camera'?duration(when):duration(when)+' / '+duration(r.length));
     message(reply.limited?'Showing the eight largest faces. Others were skipped.':
       !here.length?'No clear frontal face in this sample. Move closer or improve the lighting.':
-      here.some(p=>!p.confirmed)?'Waiting for a second detection to confirm a visit.':'Boxes and estimates refer to the same captured frame.');
+      here.some(p=>!p.locked)?'Hold a clear view for a moment while the estimates settle.':
+      'Estimates locked for this visit. Brief turns keep the same ID when the match is clear.');
     if(mode==='video'){
       r.offset+=250;$('progress').value=Math.min(r.offset/r.length,1);
       if(r.offset>=r.length){finish(r,'Reached the end of the recording.',false,true);return}
@@ -731,16 +969,9 @@ async function step(r){
 async function start(file){
   if(run||!ready||saving)return;
   if(manualOnly)return portraitSource(mode);
-  let ref=null;
-  if(mode==='video'){
-    if(!file)return;
-    const field=$('recorded');
-    if(!field.validity.valid){message(errors.clock,true);return}
-    if(field.value){
-      ref=new Date(field.value).getTime();
-      if(!Number.isSafeInteger(ref)||ref<0||ref>=4102444800000){message(errors.clock,true);return}
-    }
-  }
+  if(mode==='video'&&!file)return;
+  const ref=mode==='video'?recordingStart():null;
+  if(ref===undefined)return;
   if(!okayToClear())return;
   newSession(mode,ref);
   const r=run={controller:new AbortController(),paused:false,frames:0,lastVideo:-1,offset:0,loaded:false};
@@ -794,7 +1025,7 @@ async function save(){
       body:JSON.stringify({source:s.source,zone:s.zone,start:s.start,rows})});
     const body=await res.json();
     if(!res.ok||body.count!==rows.length||!/^((sample)|(visits))_[0-9]{8}_[0-9]{6}_[a-f0-9]{6}\.csv$/.test(body.name))throw Error();
-    if(all||rows.length===s.book.rows.length)s.saved=rows.length;
+    if(all||rows.length===s.book.included().length)s.saved=s.book.rows.length;
     text('saved','Saved '+rows.length+(rows.length===1?' row':' rows')+' in C:\\P1\\P1_private_visits\\'+body.name)
   }catch{
     text('saved','Could not confirm the save. Check P1_private_visits before trying again. Your log is still here.');$('saved').className='error'
@@ -805,7 +1036,7 @@ async function check(){
     const res=await fetch('/state',{headers:{'X-P1':SESSION},cache:'no-store'});
     if(!res.ok)throw Error();
     const result=await res.json();
-    if(result.version!=='6.1.0')throw Error();
+    if(result.version!=='6.2.0')throw Error();
     if(result.state==='loading'){setTimeout(check,800);return}
     ready=result.state==='ready';
     manualOnly=ready&&result.auto!==true;
@@ -817,7 +1048,11 @@ async function check(){
     if(manualOnly&&location.hash!=='#visits'&&!session&&!saving){
       location.replace('./portrait.html#'+(sourcePicked?mode:'photo'));return
     }
-    if(ready&&!session)idle(mode);
+    if(ready&&!session){
+      const recorded=$('recorded').value;
+      idle(mode);
+      if(mode==='video')$('recorded').value=recorded
+    }
   }catch{
     availability='Local server unavailable. Open Start P1 Studio.cmd and use the new tab.';
     text('ready','Server offline');$('ready').className='status warn'
@@ -829,8 +1064,20 @@ async function check(){
 $('case').onchange=sample;
 $('sample').onclick=sample;
 $('photo').onclick=()=>portraitSource('photo');
-$('start').onclick=()=>{if(manualOnly)return portraitSource(mode);if(mode==='camera')start();else{$('file').value='';$('file').click()}};
-$('another').onclick=()=>{$('file').value='';$('file').click()};
+function recordingStart(){
+  const field=$('recorded'),val=field.value?new Date(field.value).getTime():null;
+  if(!field.validity.valid||val!==null&&(!Number.isSafeInteger(val)||val<0||val>=4102444800000)){
+    message(errors.clock+(session?' The log below still belongs to the previous clip.':''),true);
+    field.focus();return undefined
+  }
+  return val
+}
+function openClip(){
+  if(run||saving||!ready||recordingStart()===undefined)return;
+  $('file').value='';$('file').click()
+}
+$('start').onclick=()=>{if(manualOnly)return portraitSource(mode);if(mode==='camera')start();else openClip()};
+$('another').onclick=openClip;
 $('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f)start(f)};
 let sourcePicked=false;
 $('camera').onclick=()=>{sourcePicked=true;sourceTab('camera')};$('clip').onclick=()=>{sourcePicked=true;sourceTab('video')};

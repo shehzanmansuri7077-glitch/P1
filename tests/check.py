@@ -78,6 +78,33 @@ class Checks(unittest.TestCase):
                 studio.save_visits(dict(data, rows=invalid))
         self.assertEqual(len(list(folder.glob("*"))), 1)
 
+    def test_shared_viewers(self):
+        markup = (ROOT / "app/portrait.html").read_text(encoding="utf-8")
+        with studio.LocalServer(None, markup) as server:
+            for payload in (server.page, server.visits):
+                self.assertNotIn(b"__P1_TRACKING__", payload)
+                self.assertNotIn(b"__P1_SESSION__", payload)
+                self.assertIn(server.key.encode(), payload)
+                self.assertIn(studio.VERSION.encode(), payload)
+                self.assertEqual(payload.count(b"function inspectHair("), 1)
+                self.assertEqual(payload.count(b"function route("), 1)
+                self.assertEqual(payload.count(b"class VisitBook"), 1)
+
+    def test_visit_times(self):
+        for source,start,expected in [
+                ("video", None, "00:00:00.250"),
+                ("video", 0, "1970-01-01T05:30:00.250+05:30"),
+                ("camera", 0, "1970-01-01T05:30:00.250+05:30")]:
+            data = dict(source=source, start=start, zone=330, rows=[[1,250,60,0],[3,500,60.01,1]])
+            result = studio.save_visits(data)
+            path = self.project / "P1_private_visits" / result["name"]
+            with path.open(encoding="utf-8-sig", newline="") as f:
+                rows = list(csv.DictReader(f))
+            self.assertEqual([r["visit_id"] for r in rows], ["V001", "V003"])
+            self.assertEqual([r["senior_over_60"] for r in rows], ["No", "Yes"])
+            self.assertEqual(rows[0]["visit_time"], expected)
+            self.assertEqual(rows[0]["source"], source)
+
     def test_setup_and_update(self):
         package = {path: (ROOT / path).read_bytes() for path in
                    ["release.json"] + ["app/" + name for name in launcher.FILES]}
@@ -92,13 +119,13 @@ class Checks(unittest.TestCase):
             self.assertIn(b"--start", start.read_bytes())
             self.assertIn(b"--update", (self.project / "Update P1 Studio.cmd").read_bytes())
             self.assertEqual(launcher.install("a"*40, old), old)
-            test = dict(old, version="6.2.0")
+            test = dict(old, version="6.3.0")
             package["release.json"] = json.dumps(test).encode()
             package["app/studio.py"] += b"# corrupted"
             with self.assertRaises(ValueError):
                 launcher.install("a"*40, old, lambda _: "y")
             self.assertEqual(launcher.current(), old)
-            self.assertFalse((launcher.APP / "6.2.0").exists())
+            self.assertFalse((launcher.APP / "6.3.0").exists())
             package["app/studio.py"] = (ROOT / "app/studio.py").read_bytes()
             self.assertEqual(launcher.install("a"*40, old, lambda _: "n"), old)
             self.assertEqual(launcher.install("a"*40, old, lambda _: "y"), test)
