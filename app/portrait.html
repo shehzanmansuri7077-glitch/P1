@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Portrait lab · P1 v6.0.0</title><link rel="icon" href="data:,">
+<title>Portrait lab · P1 v6.1.0</title><link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#1f2036;--sub:#66687d;--line:#e2e3eb;--accent:#5543ce;--pale:#f0eefe;--green:#12604d}
@@ -53,6 +53,8 @@ dialog{border:1px solid var(--line);color:var(--ink);border-radius:18px;padding:
 .switch{color:#5440bc;font-size:14px;font-weight:650;text-decoration:none}.switch:hover{text-decoration:underline}@media(max-width:680px){.nav,.nav>.row{flex-wrap:wrap;padding:6px 0;gap:8px}}
 html{font-size:16px}.switch{font-weight:650}.legend,.hint,.caption,.minor,.line,.badge,.pill{font-size:14px}select{appearance:none;padding-right:32px;background:linear-gradient(45deg,transparent 50%,currentColor 50%) right 18px center/6px 6px no-repeat,linear-gradient(135deg,currentColor 50%,transparent 50%) right 12px center/6px 6px no-repeat,#fff}
 @media(max-width:640px){.nav,.nav .row{flex-wrap:wrap;gap:8px}.nav{padding:10px 0}.switch{font-size:14px}.tabs button{padding-inline:4px}.nav .brand{font-size:16px}}
+#manualNote{margin:0 0 18px;padding:14px 18px;background:#eeebff;color:#39306b;border:1px solid #ded9fc;border-radius:14px;font-size:14px;line-height:1.5}#manualNote b{margin-right:10px}#manualNote details{margin-top:6px}#manualNote summary{cursor:pointer;color:#5141b7;font-weight:600}#manualNote p{margin:6px 0}
+.guide input[type=checkbox]{width:auto}#overlay.drag{touch-action:none}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -64,10 +66,12 @@ html{font-size:16px}.switch{font-weight:650}.legend,.hint,.caption,.minor,.line,
 <symbol id="frame" viewBox="0 0 24 24"><path d="M3 9V4h5M16 4h5v5M3 15v5h5M16 20h5v-5"/><circle cx="12" cy="10" r="3"/><path d="M7 17q5-5 10 0"/></symbol>
 <symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3M12 17h.1"/></symbol>
 </defs></svg>
-<header><div class="nav"><div class="brand"><svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 8V4Q2 2 4 2h4m8 0h4q2 0 2 2v4M2 16v4q0 2 2 2h4m8 0h4q2 0 2-2v-4"/><circle cx="12" cy="10" r="3"/><path d="M7 17q5-5 10 0"/></svg> P1 v6.0.0</div>
-<div class="row"><a href="./index.html" class="switch">Camera &amp; visits</a><span class="pill" id="status">Starting model…</span><button class="quiet" id="help" aria-label="How to use the app"><svg class="ic"><use href="#helpIcon"/></svg> Help</button></div></div></header>
+<header><div class="nav"><div class="brand"><svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 8V4Q2 2 4 2h4m8 0h4q2 0 2 2v4M2 16v4q0 2 2 2h4m8 0h4q2 0 2-2v-4"/><circle cx="12" cy="10" r="3"/><path d="M7 17q5-5 10 0"/></svg> P1 v6.1.0</div>
+<div class="row"><a href="./index.html" id="back" class="switch">Camera &amp; visits</a><span class="pill" id="status">Starting model…</span><button class="quiet" id="help" aria-label="How to use the app"><svg class="ic"><use href="#helpIcon"/></svg> Help</button></div></div></header>
 <main>
 <div class="title"><div><h1>Portrait lab </h1><p id="intro">Keep the full head and shoulders visible in the frame.</p></div><div id="engine" class="minor">TASK 1</div></div>
+<div id="manualNote" role="status" hidden><b>Manual face box</b> <span id="explain"></span>
+<details><summary>Enable automatic visit counts</summary><p id="reasonCode"></p><p>Close P1 using Ctrl+C in its command window. Open Start P1 Studio.cmd and type Y if asked to enable face detection. This needs internet access once. Your model stays on this computer.</p></details></div>
 <div id="banner" role="alert" class="warn" hidden></div>
 <section id="loading" class="card" style="padding:30px;margin-bottom:18px" role="status">
 <h2 id="loadingTitle">Connecting to your saved model…</h2><p id="loadingNote" style="margin:10px 0 18px">Keep the P1 command window open. The first start can take a moment.</p><button id="retry" hidden>Check again</button></section>
@@ -89,7 +93,7 @@ html{font-size:16px}.switch{font-weight:650}.legend,.hint,.caption,.minor,.line,
 <input id="file" type="file" hidden>
 
 <div id="liveActions" class="actions" hidden><div class="row"><button id="replace">Change photo</button><button id="freeze" hidden>Pause</button></div><button id="stop">Clear</button></div>
-<div id="framing" hidden><div class="guide"><label><input type="checkbox" id="manual"> Manual face box</label><input type="range" aria-label="Face box size" id="size" min="12" max="58" value="52" hidden><b id="zoomText" hidden>52%</b></div><button id="centerBox" hidden>Center face box</button><p id="guideText" class="hint" hidden>Drag the box over one face, forehead to chin. Adjust its size with the slider.</p></div>
+<div id="framing" hidden><div class="guide"><label><input type="checkbox" id="manual"> Manual face box</label><input type="range" aria-label="Face box size" id="size" min="12" max="90" value="52" hidden><b id="zoomText" hidden>52%</b></div><button id="centerBox" hidden>Center face box</button><p id="guideText" class="hint" hidden>Drag the box over one face, forehead to chin. Adjust its size with the slider.</p></div>
 <p id="message" class="hint" role="status"></p>
 </section>
 <section class="card" id="right">
@@ -117,7 +121,7 @@ html{font-size:16px}.switch{font-weight:650}.legend,.hint,.caption,.minor,.line,
 <p><b>For real estimates</b>, use your P1 launcher in <code>C:\P1</code>. Open <code>Start P1 Studio.cmd</code> there. Keep the terminal open. The app reads your own trusted epoch 5 checkpoint on this PC. The time beside each photo result includes reading the file and processing it after model startup. For a clear still photo, you can correct a hair result manually. In camera mode, use Freeze to review one frame.</p>
 <p><b>Photo, Camera and Video</b> work best with one person facing forward in even light, a plain background and the hair ends visible. Use the manual box if framing fails. Video and camera show sampled frames. Each result stays on the image it describes. The camera starts only on request. Stop releases it.</p>
 <p><b>Rule</b> uses the full age estimate. From 20 through 30, visible long hair selects Female and short hair selects Male for the exercise. Unclear hair leaves this decision open. Other ages use the original model label.</p>
-<p><b>v6.0.0</b> runs one prediction at a time. Changing a crop or a photo keeps only the newest pending request. A slow prediction can restart once. The timer includes local processing and browser work.</p>
+<p><b>v6.1.0</b> runs one prediction at a time. Changing a crop or a photo keeps only the newest pending request. A slow prediction can restart once. The timer includes local processing and browser work.</p>
 <p><b>Model check</b> compares both unrounded outputs against your saved model on three synthetic patterns. These checks test numerical agreement only. If the CPU comparison fails, the app uses the original Keras model.</p>
 <p><b>Limits</b> include errors in age estimation and face framing. An experimental colour check follows the visible hair beside the face. It can mistake shadows, head coverings or clothing for hair and miss tied or low-contrast hair. Results need human review.</p>
 </dialog>
@@ -248,7 +252,7 @@ const onMode=(key)=>mode===key;
 const info={
  photo:['pic','Choose a portrait','Use a JPG, opaque PNG or still WebP up to 12 MB. Include the shoulders and full head.','Choose photo'],
  camera:['cam','Start your camera','Frame one person with both shoulders visible. Your microphone stays off.','Start camera'],
- video:['film','Choose a video','Select a local MP4 or WebM with one person. Playback is muted.','Open video']
+ video:['film','Choose a video','Select a local MP4 or WebM with one person. Playback is muted.','Choose video']
 };
 function pressed(sel,fn){document.querySelectorAll(sel).forEach(el=>el.setAttribute('aria-pressed',String(fn(el))))}
 function display(age,label,test) {
@@ -258,6 +262,7 @@ function display(age,label,test) {
     ageStr=String(+age.toFixed(2));
     if(age<20&&+ageStr===20)ageStr='<20';
     if(age>30&&+ageStr===30)ageStr='>30';
+    if(age!==60&&+ageStr===60)ageStr=age>60?'>60':'<60';
   }
   txt('age',ageStr);$('age').title=valid?String(age):'';
   txt('hair',test?.hair||'—');txt('base',valid?names[label]:'—');txt('why',test?.why||'');
@@ -265,7 +270,7 @@ function display(age,label,test) {
   txt('route',decision.branch==='hair'?'Hair length':decision.branch==='base'?'Original label':'—');
   txt('answer',names[decision.label]??(valid?'Check hair':'Ready'));
   let why;
-  if(!valid)why='Select a photo or start the camera.';
+  if(!valid)why=mode==='video'?'Select a video to see the result.':mode==='camera'?'Start the camera to see the result.':'Choose a photo to see the result.';
   else if(decision.branch==='base')why='Outside 20–30. The original label stays unchanged.';
   else if(decision.label===null)why='The age estimate is in range. Confirm the hair length below, or freeze a live frame to check it.';
   else why='Age is within 20–30. '+test.hair+' hair selects the course label “'+names[decision.label]+'”.';
@@ -328,7 +333,7 @@ function setupManual(){
   $('guideToggle').setAttribute('aria-pressed',String(showBox||(manual)));
 }
 function selectMode(m){
-  release();mode=m;const isCamera=m==='camera';
+  mode=m;release();const isCamera=m==='camera';
   manual=!ready||!auto;anchor=[.5,.5];boxScale=.52;$('size').value=52;txt('zoomText','52%');showBox=true;
   pressed('[data-mode]',b=>b.dataset.mode===m);
   ['stamp','guideToggle'].forEach(id=>show(id,false));
@@ -355,8 +360,8 @@ function mark(input,at=clock()){
 }
 function bounds(w,h){
   const side=Math.max(36,Math.round(boxScale*Math.min(w,h)));
-  const left=Math.ceil(side*.32), top=Math.ceil(side*.28);
-  const maxX=w-side-left, maxY=h-side-Math.ceil(side*.34);
+  // Crop anywhere inside the image. Hair checks abstain if the surrounding view is too tight.
+  const left=0,top=0,maxX=w-side,maxY=h-side;
   return [Math.max(left,Math.min(maxX,Math.round(anchor[0]*w-side/2))),Math.max(top,Math.min(maxY,Math.round(anchor[1]*h-side/2))),side]
 }
 function drawFrame(){
@@ -627,7 +632,16 @@ async function startMedia(id){
   const current=()=>id===token||source===vid&&state==='active'&&vid.dataset.owner===String(id);
   vid.dataset.owner=String(id);
   vid.onerror=()=>{if(current())fail('The stream could not be decoded. Choose a different source.')};
-  vid.onended=()=>{if(current()&&!frozen){selectMode(mode);txt('message','Playback ended. Frame and result cleared.')}};
+  vid.onended=()=>{
+    if(!current()||frozen||source!==vid)return;
+    cancel();
+    try{
+      drawFrame();captureStill();
+      txt('sourceName','Last video frame');show('freeze',false);
+      if(mediaUrl){vid.removeAttribute('src');vid.load();URL.revokeObjectURL(mediaUrl);mediaUrl=null}
+      restart()
+    }catch{fail('Unable to read the final video frame. Choose another video.')}
+  };
   vid.onwaiting=()=>{if(current()&&source===vid&&!frozen){cancel();blank('Waiting for media…');txt('answer','Buffering…');txt('reason','Waiting for a new frame.')}};
   vid.onplaying=()=>{if(current()&&source===vid&&!frozen)restart()};
   vid.muted=true;await vid.play();
@@ -714,11 +728,25 @@ async function statusCheck(){
     const data=await r.json();
     if(data.state==='loading'){if(data.message)txt('loadingNote',data.message);txt('status','Starting model…');setTimeout(statusCheck,850);return}
     if(data.state==='ready'){
-      if(data.version!=='6.0.0'){modelError('Open Start P1 Studio.cmd to use the current app.');return}
-      txt('engine',data.backend==='cpu'?'CPU · 3 model checks passed':'Original Keras model');
+      if(data.version!=='6.1.0'){modelError('Open Start P1 Studio.cmd to use the current app.');return}
+      txt('engine',data.backend==='cpu'?(data.check?'CPU · 3 model checks passed':'CPU'):'Original Keras model');
       if(data.check)$('engine').title='Maximum differences on three synthetic checks · label score '+data.check[0].toExponential(2)+' · age '+data.check[1].toExponential(2)+' years';
-      ready=true;auto=!!data.auto;txt('status','Epoch 5 ready');$('status').className='pill ok';
-      show('loading',false);show('studio',true);selectMode('photo');return;
+      ready=true;auto=!!data.auto;txt('status',auto?'Epoch 5 ready':'Epoch 5 · Manual framing');$('status').className='pill ok';
+      show('loading',false);show('studio',true);show('manualNote',!auto);
+      if(!auto){
+        $('back').href='./index.html#visits';txt('back','Visit example');
+        txt('explain','Your model is ready. Choose a file or camera, then drag the white box over one face. Automatic visit counting is paused.');
+        const reasons={
+          missing:'OpenCV was not found in the P1 environment.',
+          cascade:'OpenCV could not load its face detection data.',
+          download:'The OpenCV download or verification failed. Check your connection and available disk space.',
+          runtime:'Windows could not load the OpenCV libraries. Check the Windows x64 runtime.',
+          worker:'The model worker could not initialize the detector.'
+        };
+        txt('reasonCode',reasons[data.detector]||'The automatic face detector did not pass its startup check.');
+      }
+      const initial=location.hash.slice(1);
+      selectMode(['camera','video'].includes(initial)?initial:'photo');return;
     }
     modelError(data.message||'Check your local checkpoint and reopen Start P1 Studio.cmd.')
   }catch{modelError('No connection. Reopen Start P1 Studio.cmd and use its new tab.')}

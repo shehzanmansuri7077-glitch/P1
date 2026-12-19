@@ -84,7 +84,7 @@ class Checks(unittest.TestCase):
         def mock(url, *args):
             return package[url.split("/" + "a"*40 + "/")[1]]
         with patch.object(launcher, "download", mock):
-            old = launcher.install("a"*40, None)
+            old = launcher.install("a"*40, None, lambda _: "y")
             self.assertEqual(launcher.current(), old)
             launcher.shortcuts()
             launcher.shortcuts()
@@ -92,18 +92,60 @@ class Checks(unittest.TestCase):
             self.assertIn(b"--start", start.read_bytes())
             self.assertIn(b"--update", (self.project / "Update P1 Studio.cmd").read_bytes())
             self.assertEqual(launcher.install("a"*40, old), old)
-            test = dict(old, version="6.1.0")
+            test = dict(old, version="6.2.0")
             package["release.json"] = json.dumps(test).encode()
             package["app/studio.py"] += b"# corrupted"
             with self.assertRaises(ValueError):
                 launcher.install("a"*40, old, lambda _: "y")
             self.assertEqual(launcher.current(), old)
-            self.assertFalse((launcher.APP / "6.1.0").exists())
+            self.assertFalse((launcher.APP / "6.2.0").exists())
             package["app/studio.py"] = (ROOT / "app/studio.py").read_bytes()
             self.assertEqual(launcher.install("a"*40, old, lambda _: "n"), old)
             self.assertEqual(launcher.install("a"*40, old, lambda _: "y"), test)
             self.assertEqual(launcher.current(), test)
             self.assertTrue((launcher.APP / old["version"] / "studio.py").exists())
+
+    def test_manual_mode_when_detector_is_missing(self):
+        engine = studio.Engine()
+        engine.autoframe = False
+        engine.detector_reason = "missing"
+        app = studio.Studio(engine)
+        app.status = {"state": "ready"}
+        status = app.snapshot()
+        self.assertEqual(status["state"], "ready")
+        self.assertFalse(status["auto"])
+        self.assertEqual(status["detector"], "missing")
+        blob = bytes([128, 128, 128, 255]) * (128 * 128)
+        with self.assertRaises(studio.StudioError):
+            studio.visit_frame(blob, "128x128", None, None)
+        with patch.object(studio, "probe_locator", return_value="ok"):
+            with patch.object(studio, "CHECKPOINT", Path(__file__)):
+                with patch.object(studio, "install_detector") as installer:
+                    self.assertEqual(studio.prepare_detector(), "ok")
+                    installer.assert_not_called()
+
+    def test_detector_install_is_scoped(self):
+        from types import SimpleNamespace
+        target = self.project / "opencv"
+        def fake_install(args, **kwargs):
+            self.assertIn("--no-deps", args)
+            self.assertIn("--require-hashes", args)
+            self.assertIn("--only-binary=:all:", args)
+            req = Path(args[args.index("-r")+1]).read_text()
+            self.assertIn(studio.detector_package()[1], req)
+            folder = Path(args[args.index("--target")+1]) / "cv2"
+            folder.mkdir(parents=True)
+            (folder / "__init__.py").touch()
+            return SimpleNamespace(returncode=0)
+        with patch.object(studio, "detector_folder", return_value=target), patch.object(
+                studio, "ROOT", self.project/"version"), patch.object(
+                    studio.subprocess, "run", side_effect=fake_install):
+            with patch.object(studio, "probe_locator", return_value="runtime"):
+                self.assertEqual(studio.install_detector(), "runtime")
+                self.assertFalse(target.exists())
+            with patch.object(studio, "probe_locator", return_value="ok"):
+                self.assertEqual(studio.install_detector(), "ok")
+                self.assertTrue((target/"cv2/__init__.py").is_file())
 
     def test_repository_guard(self):
         meta = dict(id=launcher.REPO_ID, full_name=launcher.REPO, owner={"login":launcher.REPO.split("/")[0]},

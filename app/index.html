@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Portraits &amp; visits · P1 v6.0.0</title>
+<title>Portraits &amp; visits · P1 v6.1.0</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
@@ -122,7 +122,7 @@ aside{padding:22px 23px;display:flex;flex-direction:column}
 .explain{margin-top:8px}
 .summaryLine{height:1px;background:var(--rule);margin:16px 0 18px}
 #people{margin-top:14px;max-height:220px;min-height:95px}
-#people:empty:after{content:"Choose a camera or a video to view portrait results.";padding:18px;background:#f7f8fc;border-radius:12px}
+#people:empty:after{content:"Portrait estimates appear here when a face is visible.";padding:18px;background:#f7f8fc;border-radius:12px}
 #now{margin:10px 0 0;color:var(--muted)}
 #now h3,#now .minor{font-size:14px;font-weight:450}
 #count{margin-left:4px;color:var(--ink);font-weight:680}
@@ -151,6 +151,16 @@ select:hover{background-color:#f8f7ff}
 @media(max-width:960px){.grid{grid-template-columns:1fr}.nav,main{max-width:760px}.tabs{order:3}.numbers{margin-bottom:8px}.heading{margin-top:18px}aside{padding:18px}}
 @media(max-width:580px){.source button{font-size:14px}.controls select{padding-right:32px}.tabs{gap:15px}.viewer{padding:11px}#log{padding:16px}.name{gap:6px}.brand{width:30px;height:30px}.nav{gap:6px}.tools{gap:0}.status{font-size:12px}.tools .quiet{padding-inline:6px}.source .icon{display:none}.heading p{font-size:15px}#testCase label{font-size:13px}#testCase select{max-width:100%}.minor{font-size:12px}.person{gap:8px}}
 
+#stage:has(#empty:not([hidden])) #art{display:none!important}
+#stage:has(#empty:not([hidden])){background:radial-gradient(ellipse at 50% 85%,#423678,#241f45 83%)}
+#empty{padding:8% 18px 0}
+#empty button{font-size:17px;color:#463398}
+#empty button:disabled{opacity:.74}
+#empty p{max-width:430px}
+#empty:before{content:"";width:60px;height:42px;border:2px solid #ded8ff;border-radius:9px;background:linear-gradient(90deg,transparent 45%,#ded8ff 45% 55%,transparent 55%) 50% 50%/20px 19px no-repeat,linear-gradient(#ded8ff,#ded8ff) center/19px 2px no-repeat;margin-bottom:9px}
+#stage #empty:has(#summary:not([hidden])):before{display:none}
+#photo{color:var(--accent)}
+@media(max-width:650px){.source{display:grid;grid-template-columns:repeat(2,1fr)}#empty{padding:8px;gap:5px}#empty:before{display:none}#empty p{font-size:12px}#empty button{font-size:14px;padding:10px}}
 </style>
 </head>
 <body>
@@ -164,14 +174,14 @@ select:hover{background-color:#f8f7ff}
 <symbol id="sampleicon" viewBox="0 0 24 24"><path d="m12 3 2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6z"/></symbol>
 </defs></svg>
 <header><div class="nav">
-<div class="name"><div class="brand"><svg class="icon"><use href="#brand"/></svg></div>P1 Studio <span class="minor">v6.0.0</span></div>
+<div class="name"><div class="brand"><svg class="icon"><use href="#brand"/></svg></div>P1 Studio <span class="minor">v6.1.0</span></div>
 <nav class="tabs"><span aria-current="page">Portraits &amp; visits</span><a id="portrait" href="./portrait.html">Single portrait</a></nav>
 <div class="tools"><span class="status" id="ready">Starting model</span><button class="quiet" id="openHelp" aria-label="Help"><svg class="icon"><use href="#help"/></svg>Help</button></div>
 </div></header>
 <main>
-<section class="heading"><div><h1>Portraits &amp; visits</h1><p>One camera or video runs both tasks. Use Single portrait for a photo.</p></div></section>
+<section class="heading"><div><h1>Portraits &amp; visits</h1><p>Choose a photo for one portrait, or use a camera or video to run both tasks.</p></div></section>
 <div id="notice" role="alert" hidden></div><div class="grid"><section class="card viewer">
-<div class="source"><button id="sample" aria-pressed="false"><svg class="icon"><use href="#brand"/></svg>Example</button><button id="camera" aria-pressed="true"><svg class="icon"><use href="#cam"/></svg>Camera</button><button id="clip" aria-pressed="false"><svg class="icon"><use href="#film"/></svg>Video file</button></div>
+<div class="source"><button id="photo"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m4 17 5-4 3 2 4-5 5 6"/></svg>Photo</button><button id="sample" aria-pressed="false"><svg class="icon"><use href="#brand"/></svg>Example</button><button id="camera" aria-pressed="true"><svg class="icon"><use href="#cam"/></svg>Camera</button><button id="clip" aria-pressed="false"><svg class="icon"><use href="#film"/></svg>Video file</button></div>
 <div id="stage">
 <svg viewBox="0 0 800 450" id="art" role="img" aria-label="Illustrated shop entrance">
 <defs>
@@ -219,6 +229,7 @@ select:hover{background-color:#f8f7ff}
 <div class="caption"><span id="elapsed">Waiting for input</span><span id="speed"></span></div>
 <div id="testCase" hidden><label for="case">Example</label><select id="case"><option value="24">24 years · short hair</option><option value="30">30 years · short hair</option><option value="31">31 years · original label</option><option value="60">60 years · exactly at cutoff</option><option value="60.01">60.01 years · above cutoff</option></select></div>
 <div id="stamp" hidden><label for="recorded" class="minor">Recording start · optional, local time</label><input type="datetime-local" step="1" id="recorded"></div>
+<button id="another" type="button" style="margin-top:12px" hidden>Choose another video</button>
 <div id="actions" class="actions" hidden><button id="pause">Pause</button><button id="stop">End session</button></div>
 <p id="message" role="status">Starting your saved model. Try the sample while you wait.</p>
 </section>
@@ -461,7 +472,14 @@ const player=$('feed'), screenCanvas=$('display'), buf=document.createElement('c
 const ctx=buf.getContext('2d',{willReadFrequently:true}), view=screenCanvas.getContext('2d');
 const tab='V'+Array.from(crypto.getRandomValues(new Uint32Array(3))).join('-');
 let mode='camera',ready=false,availability='Starting your saved model. Try the sample while you wait.';
-let run=null,session=null,seq=0,saving=false;
+let run=null,session=null,seq=0,saving=false,manualOnly=false;
+function portraitSource(source){
+  if(!run&&!saving&&okayToClear())location.assign('./portrait.html#'+source)
+}
+function sourceTab(source){
+  if(manualOnly)return portraitSource(source);
+  idle(source)
+}
 const active=r=>r===run&&!r.controller.signal.aborted;
 function buttonState(){
   const running=!!run;
@@ -469,16 +487,16 @@ function buttonState(){
   $('sample').setAttribute('aria-pressed',String(demo));
   for(const key of ['camera','clip'])$(key).setAttribute('aria-pressed',String(!demo&&mode===(key==='clip'?'video':'camera')));
   show('testCase',demo);
-  $('case').disabled=saving;
+  $('case').disabled=saving;$('another').disabled=running||saving;
   if(demo)session.saved=session.book.rows.length;
   $('start').disabled=!ready||running||saving;
-  for(const id of ['camera','clip','sample','reset'])$(id).disabled=running||saving;
+  for(const id of ['photo','camera','clip','sample','reset'])$(id).disabled=running||saving;
   $('reset').disabled=running||saving||!session;
   $('recorded').disabled=running||saving;
   $('filter').disabled=saving;
   $('save').disabled=saving||!filtered().length;
   $('portrait').setAttribute('aria-disabled',String(running||saving));
-  show('actions',running);show('stamp',mode==='video'&&!running&&session?.source!=='sample');
+  show('actions',running);show('stamp',!manualOnly&&mode==='video'&&!running&&session?.source!=='sample');
   show('pause',running&&mode==='video'&&run.loaded);
   text('pause',running&&run.paused?'Resume':'Pause');
 }
@@ -506,7 +524,7 @@ function renderRows(){
     }
   }
   text('logNote',(session?.source==='sample'?'Simulated rows. ':'')+(session?.source==='video'&&session.start===null?'Times are clip offsets. ':'')+
-       (selected.length>75?'Latest 75 shown. ':'')+(all.length?selected.length+' rows selected for CSV.':'Original age and label at confirmation.'));
+       (selected.length>75?'Latest 75 shown. ':'')+(all.length?selected.length+(selected.length===1?' row':' rows')+' selected for CSV.':'Original age and label at confirmation.'));
   buttonState()
 }
 function showPeople(people){
@@ -527,6 +545,7 @@ function showPeople(people){
   out.scrollTop=previous;
 }
 function clearView(){
+  show('another',false);
   screenCanvas.width=buf.width=1;screenCanvas.height=buf.height=1;
   show('summary',false);show('display',false);show('playback',false);show('progress',false);
   $('art').style.display='';$('exampleBoxes').style.display='none';$('figures').style.opacity='.62';
@@ -537,7 +556,7 @@ function idle(next){
   mode=next;session=null;
   $('camera').setAttribute('aria-pressed',String(mode==='camera'));$('clip').setAttribute('aria-pressed',String(mode==='video'));
   $('filter').value='all';show('saved',false);clearView();text('session','Idle');
-  text('start',mode==='camera'?'Start camera':'Choose video');
+  text('start',manualOnly?'Open manual '+(mode==='camera'?'camera':'video'):mode==='camera'?'Start camera':'Choose video');
   text('prompt',mode==='camera'?'Use only with permission from everyone on camera.':'Choose a local MP4 or WebM with permission.');
   message(availability,!ready&&availability.includes('unavailable'));renderRows()
 }
@@ -587,14 +606,21 @@ function stopFeed(){
   player.pause();player.srcObject=null;player.removeAttribute('src');player.load();
   if(r.url)URL.revokeObjectURL(r.url)
 }
-function finish(r,note,bad=false){
+function finish(r,note,bad=false,ended=false){
   if(!active(r))return;
-  stopFeed();clearView();
+  const retain=ended&&!bad&&mode==='video'&&r.frames>0;
+  stopFeed();
+  if(retain){
+    buf.width=buf.height=1;
+    text('playback','Last sampled frame');show('progress',false);
+    show('another',true);text('speed','Clip finished');
+  }else clearView();
   text('elapsed',r.frames+' frames checked');text('session',bad?'Interrupted':'Ended');
   if(!bad&&r.frames>0){
     const count=session.book.rows.length, senior=session.book.rows.filter(row=>row[2]>60).length;
     text('summary',count+' confirmed visit'+(count===1?'':'s')+' · '+senior+' over 60');
-    show('summary',true);
+    show('summary',!retain);
+    if(retain)note+=' '+$('summary').textContent+'.';
     if(!count)note+=' A visit needs two matching samples. Try a longer, clearer frontal view.';
   }
   message(note+(session.book.rows.length?' Save CSV before starting another session.':''),bad);renderRows();
@@ -653,7 +679,7 @@ async function step(r){
   r.busy=true;
   try{
     if(mode==='video'){
-      if(r.offset>=r.length){finish(r,'Video review complete.');return}
+      if(r.offset>=r.length){finish(r,'Video review complete.',false,true);return}
       if(r.offset>0){
         const pending=waitEvent(r,'seeked');
         player.currentTime=r.offset/1000;
@@ -697,13 +723,14 @@ async function step(r){
       here.some(p=>!p.confirmed)?'Waiting for a second detection to confirm a visit.':'Boxes and estimates refer to the same captured frame.');
     if(mode==='video'){
       r.offset+=250;$('progress').value=Math.min(r.offset/r.length,1);
-      if(r.offset>=r.length){finish(r,'Reached the end of the recording.');return}
+      if(r.offset>=r.length){finish(r,'Reached the end of the recording.',false,true);return}
     }
     next(r,Math.max(0,250-elapsed))
   }finally{r.busy=false}
 }
 async function start(file){
   if(run||!ready||saving)return;
+  if(manualOnly)return portraitSource(mode);
   let ref=null;
   if(mode==='video'){
     if(!file)return;
@@ -768,7 +795,7 @@ async function save(){
     const body=await res.json();
     if(!res.ok||body.count!==rows.length||!/^((sample)|(visits))_[0-9]{8}_[0-9]{6}_[a-f0-9]{6}\.csv$/.test(body.name))throw Error();
     if(all||rows.length===s.book.rows.length)s.saved=rows.length;
-    text('saved','Saved '+rows.length+' rows in C:\\P1\\P1_private_visits\\'+body.name)
+    text('saved','Saved '+rows.length+(rows.length===1?' row':' rows')+' in C:\\P1\\P1_private_visits\\'+body.name)
   }catch{
     text('saved','Could not confirm the save. Check P1_private_visits before trying again. Your log is still here.');$('saved').className='error'
   }finally{saving=false;buttonState()}
@@ -778,27 +805,35 @@ async function check(){
     const res=await fetch('/state',{headers:{'X-P1':SESSION},cache:'no-store'});
     if(!res.ok)throw Error();
     const result=await res.json();
-    if(result.version!=='6.0.0')throw Error();
+    if(result.version!=='6.1.0')throw Error();
     if(result.state==='loading'){setTimeout(check,800);return}
-    ready=result.state==='ready'&&result.auto===true;
-    text('ready',ready?'Epoch 5 ready':'Model unavailable');
+    ready=result.state==='ready';
+    manualOnly=ready&&result.auto!==true;
+    text('ready',ready?(manualOnly?'Epoch 5 · Manual framing':'Epoch 5 ready'):'Model unavailable');
     $('ready').className=ready?'status good':'status warn';
-    availability=ready?'Use clear, front-facing views. Up to eight faces per frame. Save the visit log before leaving.':
-      result.state==='ready'?'OpenCV face detection is unavailable. Check the P1 Python environment. You can still try the sample.':
-      result.message||'Model unavailable. Check your P1 environment.'
+    availability=!ready?result.message||'Model unavailable. Check your P1 environment.':
+      manualOnly?'Your model is ready. Use the manual face box for a photo, video or camera. Automatic visit counts need face detection.':
+      'Use clear, front-facing views. Up to eight faces per frame. Save the visit log before leaving.';
+    if(manualOnly&&location.hash!=='#visits'&&!session&&!saving){
+      location.replace('./portrait.html#'+(sourcePicked?mode:'photo'));return
+    }
+    if(ready&&!session)idle(mode);
   }catch{
     availability='Local server unavailable. Open Start P1 Studio.cmd and use the new tab.';
     text('ready','Server offline');$('ready').className='status warn'
   }
   if(!session)message(availability,!ready);
-  if(!ready){$('ready').title=availability; text('notice',availability);show('notice',true)}
+  if(!ready||manualOnly){$('ready').title=availability; text('notice',availability);show('notice',true)}
   buttonState()
 }
 $('case').onchange=sample;
 $('sample').onclick=sample;
-$('start').onclick=()=>{if(mode==='camera')start();else{$('file').value='';$('file').click()}};
+$('photo').onclick=()=>portraitSource('photo');
+$('start').onclick=()=>{if(manualOnly)return portraitSource(mode);if(mode==='camera')start();else{$('file').value='';$('file').click()}};
+$('another').onclick=()=>{$('file').value='';$('file').click()};
 $('file').onchange=()=>{const f=$('file').files[0];$('file').value='';if(f)start(f)};
-$('camera').onclick=()=>idle('camera');$('clip').onclick=()=>idle('video');
+let sourcePicked=false;
+$('camera').onclick=()=>{sourcePicked=true;sourceTab('camera')};$('clip').onclick=()=>{sourcePicked=true;sourceTab('video')};
 $('stop').onclick=()=>{if(run)finish(run,'Session ended.')};
 $('pause').onclick=()=>{
   if(!run||mode!=='video'||!run.loaded)return;
@@ -814,9 +849,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&run&&mode=
 window.addEventListener('beforeunload',e=>{if(saving||unsaved()){e.preventDefault();e.returnValue=''}});
 window.addEventListener('pagehide',()=>{stopFeed();clearView();session=null});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-idle('camera');sample();
-if(local)check();
+idle('video');
+if(local){if(location.hash==='#visits')sample();check()}
 else{
+  sample();
   text('ready','Example only');$('ready').className='status';
   availability='For camera or video, open Start P1 Studio.cmd on your PC.';
   text('folder','Sample CSVs contain simulated data and download to your browser.');

@@ -66,19 +66,148 @@ def load_local(path):
     verify_layout(model)
     return model
 
-def load_locator():
+# A separate dependency folder prevents pip from changing the trained model's
+# NumPy, Keras or TensorFlow environment. The local server never installs code.
+def detector_package():
+    if int(np.__version__.split('.')[0]) >= 2:
+        return ("4.14.0.94", "cbed65415b8f6a9541c705afe3e64795840524d0ff3bc58f507826284a1dc64b")
+    return ("4.11.0.86", "6c304df9caa7a6a5710b91709dd4786bf20a74d57672b3c31f7033cc638174ca")
+
+
+def detector_folder():
+    return ROOT.parent / ("face-detection-" + detector_package()[0])
+
+
+def load_locator(folder=None, report=False):
+    # A worker can import just one OpenCV build. Probe new installations in
+    # a fresh Python process before making them the preferred detector.
     try:
+        import importlib.util
+        if folder is None:
+            folder = detector_folder()
+        folder = Path(folder)
+        isolated = folder.is_dir() and not folder.is_symlink() and (folder/"cv2/__init__.py").is_file()
+        if isolated:
+            sys.path.insert(0, str(folder))
+        if importlib.util.find_spec("cv2") is None:
+            if report: print("missing")
+            return None
         import cv2
+        if isolated and Path(cv2.__file__).resolve().parent != (folder/"cv2").resolve():
+            raise ImportError()
         cv2.setNumThreads(1)
-        cascade = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
-        if not cascade.is_file():
-            return None
-        detector = cv2.CascadeClassifier(str(cascade))
-        if detector.empty():
-            return None
-        return detector
+        base = Path(cv2.__file__).resolve().parent / "data"
+        supplied = getattr(getattr(cv2, "data", None), "haarcascades", None)
+        folders = [base] if not supplied else [Path(supplied), base]
+        for directory in folders:
+            for name in ("haarcascade_frontalface_default.xml", "haarcascade_frontalface_alt2.xml"):
+                path = directory / name
+                if not path.is_file():
+                    continue
+                try:
+                    detector = cv2.CascadeClassifier(str(path))
+                    if detector.empty():
+                        continue
+                    detector.detectMultiScale(np.zeros((128,128), dtype=np.uint8),
+                                              scaleFactor=1.12, minNeighbors=5, minSize=(36,36))
+                    if report: print("ok")
+                    return detector
+                except Exception:
+                    continue
+        if report: print("cascade")
+    except (ImportError, OSError):
+        if report: print("runtime")
     except Exception:
-        return None
+        if report: print("failed")
+    return None
+
+
+def probe_locator(folder=None):
+    args = [sys.executable, "-I", "-B", str(SCRIPT), "--probe-detector"]
+    if folder is not None:
+        args.append(str(folder))
+    try:
+        probe = subprocess.run(args, capture_output=True, timeout=20, check=False)
+        if probe.returncode == 0:
+            status = probe.stdout.strip().splitlines()[-1].decode("ascii")
+            if status in ("ok", "missing", "cascade", "runtime", "failed"):
+                return status
+    except (OSError, subprocess.SubprocessError, IndexError, UnicodeError):
+        pass
+    return "failed"
+
+
+def install_detector():
+    import tempfile
+    folder = detector_folder()
+    if folder.resolve() != ROOT.parent.resolve() / folder.name:
+        raise ValueError("Invalid target")
+    version, checksum = detector_package()
+    with tempfile.TemporaryDirectory(prefix="opencv-stage-", dir=ROOT.parent) as work:
+        work = Path(work)
+        target = work / "package"
+        req = work / "detector.txt"
+        req.write_text(f"opencv-python-headless=={version} --hash=sha256:{checksum}\n", encoding="ascii")
+        result = subprocess.run([sys.executable, "-I", "-m", "pip", "--isolated", "install",
+            "--no-input", "--disable-pip-version-check", "--no-deps", "--no-compile", "--no-cache-dir",
+            "--only-binary=:all:", "--require-hashes", "--index-url", "https://pypi.org/simple",
+            "--target", str(target), "-r", str(req)], timeout=240, check=False)
+        if result.returncode:
+            return "download"
+        if not (target / "cv2/__init__.py").is_file():
+            return "failed"
+        tested = probe_locator(target)
+        if tested != "ok":
+            return tested
+        # Preserve any older contents in this app-owned path, including a broken copy.
+        previous = None
+        if folder.exists():
+            if not folder.is_dir() or folder.is_symlink():
+                raise ValueError("Unexpected target")
+            previous = folder.with_name(folder.name + "-backup-" + secrets.token_hex(5))
+            folder.rename(previous)
+        try:
+            target.rename(folder)
+        except OSError:
+            if previous is not None:
+                previous.rename(folder)
+            raise
+        return probe_locator()
+
+
+def prepare_detector():
+    """Console consent only. A failed or declined repair keeps manual mode available."""
+    import sysconfig
+    if not CHECKPOINT.is_file():
+        return "checkpoint"
+    print("\nP1 Studio 6.1.0 is checking face detection, including the P1-only folder.", flush=True)
+    reason = probe_locator()
+    if reason == "ok":
+        print("Face detection ready. No separate pip command is needed.", flush=True)
+        return reason
+    details = {
+        "missing": "OpenCV is missing in this Python environment.",
+        "runtime": "OpenCV could not load its native libraries.",
+        "cascade": "The frontal face detector files are missing or unusable.",
+        "failed": "The OpenCV test did not finish successfully."
+    }
+    print(details.get(reason, details["failed"]), flush=True)
+    if (sysconfig.get_platform() == "win-amd64" and sys.implementation.name == "cpython"
+            and not sysconfig.get_config_var("Py_GIL_DISABLED") and sys.stdin and sys.stdin.isatty()):
+        print("Automatic visitor counts need OpenCV. The manual portrait tool works without it.")
+        print(r"Download about 41 MB from PyPI to C:\P1\P1_App only? Your .venv will stay unchanged.")
+        try:
+            choice = input("Enable automatic face detection now? Type Y and press Enter, or press Enter to skip: ")
+            if choice.strip().lower() in ("y", "yes"):
+                reason = install_detector()
+                if reason == "ok":
+                    print("Face detection verified. Starting P1 Studio.", flush=True)
+                    return reason
+        except (EOFError, OSError, subprocess.SubprocessError, ValueError):
+            reason = "download"
+    print("Starting in manual portrait mode. Automatic visit counting is paused.", flush=True)
+    return reason
+
 
 def crop_box(picture, detector, manual):
     w,h = picture.size
@@ -429,7 +558,7 @@ def clean_output():
         msvcrt.setmode(sys.stdin.fileno(),os.O_BINARY)
     return os.fdopen(channel,"wb")
 
-VERSION="6.0.0"
+VERSION="6.1.0"
 SCRIPT=Path(__file__).resolve()
 FRAME_LIMIT=6.0
 
@@ -442,6 +571,7 @@ class Engine:
         self.payload=None
         self.backend="keras"
         self.autoframe=True
+        self.detector_reason="unknown"
         self.check=None
         self.closed=False
         self.guard=threading.Lock()
@@ -550,6 +680,7 @@ class Studio:
         with self.cv:
             return dict(self.status,version=VERSION,phase=self.phase,queued=self.waiting is not None,
                         auto=self.engine.autoframe,restarts=self.restarts,
+                        detector="ok" if self.engine.autoframe else getattr(self.engine,"detector_reason","failed"),
                         backend=self.engine.backend,check=self.engine.check)
     def add(self,frame,manual,dimensions,tab,seq):
         incoming=Job(frame,manual,dimensions)
@@ -752,8 +883,12 @@ def main():
             return
     markup = (ROOT/"portrait.html").read_text(encoding="utf8")
     app = Studio()
+    if os.name == "nt":
+        reason = prepare_detector()
+        app.engine.detector_reason = reason if reason != "ok" else "worker"
+        app.engine.autoframe = reason == "ok"
     with LocalServer(app,markup) as server:
-        print("\nP1 v6.0.0   |   This PC only\n",server.origin,"\nKeep this window open. Press Ctrl+C here to quit.\n",flush=True)
+        print("\nP1 v6.1.0   |   This PC only\n",server.origin,"\nKeep this window open. Press Ctrl+C here to quit.\n",flush=True)
         if os.name=="nt":
             try: (ROOT.parent/".active").write_text(server.origin,encoding="ascii")
             except OSError: pass
@@ -773,7 +908,9 @@ def main():
                 except OSError: pass
 
 if __name__ == "__main__":
-    if sys.argv[1:]==["--check"]:
+    if sys.argv[1:2]==["--probe-detector"] and len(sys.argv) in (2,3):
+        load_locator(sys.argv[2] if len(sys.argv)==3 else None, report=True)
+    elif sys.argv[1:]==["--check"]:
         export_checkpoint(clean_output())
     elif len(sys.argv)==4 and sys.argv[1]=="--worker":
         worker_main(clean_output(),sys.argv[2],sys.argv[3]=="auto")
