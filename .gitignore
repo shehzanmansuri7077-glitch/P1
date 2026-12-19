@@ -1,0 +1,14 @@
+# Only publish the P1 application and its release metadata.
+*
+!/.gitignore
+!/README.md
+!/Setup-P1.cmd
+!/launcher-v1.py
+!/release.json
+!/app/
+!/app/index.html
+!/app/portrait.html
+!/app/studio.py
+!/tests/
+!/tests/check.py
+!/tests/rules.cjs
